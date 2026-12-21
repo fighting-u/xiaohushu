@@ -18,6 +18,8 @@
 
     <!-- 子模块管理 -->
     <modules>
+        <!-- 平台基础框架 -->
+        <module>xiaohushu-framework</module>
         <!-- 认证服务 -->
         <module>xiaohushu-auth</module>
     </modules>
@@ -43,6 +45,12 @@
     <!-- 统一依赖管理 -->
     <dependencyManagement>
         <dependencies>
+            <!-- 通用模块 -->
+            <dependency>
+                <groupId>com.hly</groupId>
+                <artifactId>xiaohushu-common</artifactId>
+                <version>${revision}</version>
+            </dependency>
 
             <!-- Spring Boot 官方依赖管理 -->
             <dependency>
