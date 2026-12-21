@@ -1,2 +1,37 @@
+# Maven 构建产物（包含所有子模块）
+target/
+*.class
+dependency-reduced-pom.xml
+.flattened-pom.xml
+
+# 本地开发工具配置（VS Code、IntelliJ IDEA、Eclipse）
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+
+# 运行日志和 JVM 诊断文件
+logs/
+*.log
+*.log.*
+*.hprof
+hs_err_pid*
+
+# 本地环境变量，保留示例文件
+.env
+.env.local
+.env.*.local
+
+# 操作系统和编辑器临时文件
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+
 # 本地学习笔记
 /记录.md
