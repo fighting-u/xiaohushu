@@ -52,7 +52,14 @@
                 <version>${revision}</version>
             </dependency>
 
-            <!-- Spring Boot 官方依赖管理 -->
+            <!-- API 请求日志组件 -->
+            <dependency>
+                <groupId>com.hly</groupId>
+                <artifactId>xiaohushu-spring-boot-starter-biz-operationlog</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <!-- Spring Boot 官方依赖管理（包含 Jackson BOM） -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
