@@ -34,6 +34,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- Maven 相关版本号 -->
         <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+        <flatten-maven-plugin.version>1.7.2</flatten-maven-plugin.version>
 
         <!-- 依赖包版本 -->
         <spring-boot.version>3.5.16</spring-boot.version>
@@ -149,6 +150,37 @@
             </plugins>
         </pluginManagement>
 
+        <plugins>
+            <!-- 父子模块统一解析版本占位符，确保公共模块安装后可被独立构建的服务引用 -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>${flatten-maven-plugin.version}</version>
+                <configuration>
+                    <!-- 仅解析 revision 等版本占位符，保留父 POM 的依赖和插件管理配置 -->
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                    <!-- install 和 deploy 使用生成的 .flattened-pom.xml，源码 POM 保持不变 -->
+                    <updatePomFile>true</updatePomFile>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <!-- clean 时同步删除生成的 POM -->
+                    <execution>
+                        <id>flatten.clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 
     <!-- 添加华为云、阿里云 maven 中央仓库，提升依赖下载速度 -->
