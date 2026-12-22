@@ -11,6 +11,45 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5 # 启动时建立的连接数
+      min-idle: 5 # 最少保留的空闲连接数
+      max-active: 20 # 同时使用的连接数上限
+      max-wait: 60000 # 获取连接最多等待 60 秒
+      # 每分钟检查空闲连接，空闲 5 分钟后可回收，最长保留 15 分钟
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      max-evictable-idle-time-millis: 900000
+      # 借出长时间空闲的连接时校验，避免每次借还都执行 SQL
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      pool-prepared-statements: false # 不在连接池中缓存预编译语句
+      # 使用密文时，由 ConfigFilter 在建立连接前解密
+      connection-properties: "config.decrypt=${DB_PASSWORD_DECRYPT:false};config.decrypt.key=${DB_PUBLIC_KEY:}"
+      web-stat-filter:
+        enabled: true # 统计 Web 请求关联的 SQL
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        allow: 127.0.0.1,::1,0:0:0:0:0:0:0:1 # 仅限本机访问
+        login-username: admin
+        login-password: ${DRUID_LOGIN_PASSWORD:${random.uuid}} # 未配置时随机生成
+        reset-enable: false # 禁止从监控页面清空统计
+      filter:
+        config:
+          enabled: ${DB_PASSWORD_DECRYPT:false}
+        stat:
+          enabled: true
+          log-slow-sql: true
+          slow-sql-millis: 2000 # 记录耗时超过 2 秒的 SQL
+          merge-sql: true # 合并同类 SQL 的统计信息
+        wall:
+          enabled: true # 启用 SQL 防火墙
+          config:
+            multi-statement-allow: false # 当前 Mapper 无需一次执行多条 SQL
 
 logging:
   level:
