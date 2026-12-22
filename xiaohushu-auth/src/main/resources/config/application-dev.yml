@@ -1,0 +1,18 @@
+spring:
+  config:
+    # 从认证模块或仓库根目录启动时，按 Properties 格式读取 .env，当前目录优先
+    import:
+      - "optional:file:../.env[.properties]"
+      - "optional:file:./.env[.properties]"
+  datasource:
+    # 本地 MySQL 连接配置，在仓库根目录的 .env 中填写连接信息
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # jdbc:mysql://主机:3306/数据库名
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+logging:
+  level:
+    # 仅对认证服务的 Mapper 开启 SQL 和参数调试日志
+    com.hly.xiaohushu.auth.domain.mapper: debug

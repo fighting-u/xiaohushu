@@ -1,0 +1,12 @@
+server:
+  # 认证服务监听端口
+  port: 8080
+
+spring:
+  profiles:
+    # 未显式指定环境时使用本地开发配置
+    default: dev
+
+mybatis:
+  # 加载 mapper 目录及其子目录中的 SQL 映射文件
+  mapper-locations: classpath:/mapper/**/*.xml
