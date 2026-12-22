@@ -1,0 +1,22 @@
+package com.hly.xiaohushu.auth.enums;
+
+import com.hly.framework.common.exception.BaseExceptionInterface;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ * @author: hly
+ * @date: 2026-12-22
+ * @description: 统一定义认证服务的错误码和提示信息。
+ **/
+@Getter
+@AllArgsConstructor
+public enum ResponseCodeEnum implements BaseExceptionInterface {
+
+    // AUTH 前缀用于区分认证服务与其他服务的错误码。
+    SYSTEM_ERROR("AUTH-10000", "出错啦，后台小哥正在努力修复中..."),
+    PARAM_NOT_VALID("AUTH-10001", "参数错误");
+
+    private final String errorCode;
+    private final String errorMessage;
+}

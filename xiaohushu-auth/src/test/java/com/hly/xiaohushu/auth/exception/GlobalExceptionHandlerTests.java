@@ -1,0 +1,119 @@
+package com.hly.xiaohushu.auth.exception;
+
+import com.hly.framework.common.exception.BizException;
+import com.hly.xiaohushu.auth.controller.TestController;
+import com.hly.xiaohushu.auth.enums.ResponseCodeEnum;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+
+/**
+ * @author: hly
+ * @date: 2026-12-22
+ * @description: 独立验证认证接口的校验和异常响应，无需连接数据库。
+ **/
+class GlobalExceptionHandlerTests {
+
+    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new TestController(), new ErrorController())
+            .setControllerAdvice(new GlobalExceptionHandler()).build();
+
+    /**
+     * 验证合法昵称可以正常返回。
+     *
+     * @throws Exception 模拟请求失败时抛出
+     */
+    @Test
+    void acceptsValidUser() throws Exception {
+        mvc.perform(post("/test2").contentType(MediaType.APPLICATION_JSON).content("{\"nickName\":\"小狐书\"}"))
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.nickName").value("小狐书"));
+    }
+
+    /**
+     * 验证空白昵称返回字段名和校验提示。
+     *
+     * @throws Exception 模拟请求失败时抛出
+     */
+    @Test
+    void rejectsBlankNickname() throws Exception {
+        mvc.perform(post("/test2").contentType(MediaType.APPLICATION_JSON).content("{\"nickName\":\"  \"}"))
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("AUTH-10001"))
+                .andExpect(jsonPath("$.message").value("nickName 昵称不能为空"));
+    }
+
+    /**
+     * 验证空请求体和错误 JSON 都归为参数错误。
+     *
+     * @throws Exception 模拟请求失败时抛出
+     */
+    @Test
+    void rejectsUnreadableBody() throws Exception {
+        for (String body : new String[]{"", "{"}) {
+            mvc.perform(post("/test2").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(jsonPath("$.errorCode").value("AUTH-10001"))
+                    .andExpect(jsonPath("$.message").value("参数错误"));
+        }
+    }
+
+    /**
+     * 验证业务异常优先于通用异常处理。
+     *
+     * @throws Exception 模拟请求失败时抛出
+     */
+    @Test
+    void preservesBusinessError() throws Exception {
+        mvc.perform(get("/biz"))
+                .andExpect(jsonPath("$.errorCode").value("AUTH-10001"))
+                .andExpect(jsonPath("$.message").value("参数错误"));
+    }
+
+    /**
+     * 验证系统异常隐藏内部错误信息。
+     *
+     * @throws Exception 模拟请求失败时抛出
+     */
+    @Test
+    void hidesSystemError() throws Exception {
+        mvc.perform(get("/system"))
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("AUTH-10000"))
+                .andExpect(jsonPath("$.message").value(ResponseCodeEnum.SYSTEM_ERROR.getErrorMessage()));
+    }
+
+    /**
+     * @author: hly
+     * @date: 2026-12-22
+     * @description: 仅在测试中模拟业务异常和除零异常。
+     **/
+    @RestController
+    static class ErrorController {
+
+        /**
+         * 模拟业务校验失败。
+         *
+         * @throws BizException 始终抛出参数错误
+         */
+        @GetMapping("/biz")
+        public void businessError() {
+            throw new BizException(ResponseCodeEnum.PARAM_NOT_VALID);
+        }
+
+        /**
+         * 模拟除零异常。
+         *
+         * @throws ArithmeticException 始终抛出算术异常
+         */
+        @GetMapping("/system")
+        public void systemError() {
+            throw new ArithmeticException("/ by zero");
+        }
+    }
+}
