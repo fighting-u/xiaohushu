@@ -7,6 +7,14 @@ spring:
     # 未显式指定环境时使用本地开发配置
     default: dev
 
+# 阿里云号码认证服务，签名与模板必须配套，模板变量为 code 和 min。
+aliyun:
+  access-key-id: ${ALIBABA_CLOUD_ACCESS_KEY_ID:}
+  access-key-secret: ${ALIBABA_CLOUD_ACCESS_KEY_SECRET:}
+  sms:
+    sign-name: "恒创联众"
+    template-code: "100001"
+
 mybatis:
   # 加载 mapper 目录及其子目录中的 SQL 映射文件
   mapper-locations: classpath:/mapper/**/*.xml

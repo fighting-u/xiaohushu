@@ -43,6 +43,12 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- 阿里云号码认证服务，发送短信验证码 -->
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>dypnsapi20170525</artifactId>
+        </dependency>
+
         <!-- Spring Data Redis，默认使用 Lettuce 客户端 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

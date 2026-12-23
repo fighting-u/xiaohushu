@@ -25,7 +25,7 @@ public class VerificationCodeController {
      * 校验手机号并申请发送短信验证码。
      *
      * @param request 发送请求
-     * @return 发送结果
+     * @return 短信任务提交结果
      */
     @PostMapping("/verification/code/send")
     @ApiOperationLog(description = "发送短信验证码")

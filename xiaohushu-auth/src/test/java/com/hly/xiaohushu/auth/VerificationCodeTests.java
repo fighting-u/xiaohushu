@@ -3,18 +3,20 @@ package com.hly.xiaohushu.auth;
 import com.hly.xiaohushu.auth.controller.VerificationCodeController;
 import com.hly.xiaohushu.auth.exception.GlobalExceptionHandler;
 import com.hly.xiaohushu.auth.service.impl.VerificationCodeServiceImpl;
+import com.hly.xiaohushu.auth.sms.AliyunSmsHelper;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.concurrent.TimeUnit;
 
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.matches;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -29,8 +31,13 @@ class VerificationCodeTests {
     private static final String URL = "/verification/code/send";
     private final RedisTemplate<String, Object> redis = Mockito.mock();
     private final ValueOperations<String, Object> values = Mockito.mock();
+    private static final String BODY = "{\"phone\":\"13800000000\"}";
+    private static final String LIMIT = "verification_code_limit:13800000000";
+    private static final String CODE = "verification_code:13800000000";
+    private final AliyunSmsHelper helper = Mockito.mock();
+    private final ThreadPoolTaskExecutor executor = Mockito.mock();
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(
-                    new VerificationCodeController(new VerificationCodeServiceImpl(redis)))
+                    new VerificationCodeController(new VerificationCodeServiceImpl(redis, helper, executor)))
             .setControllerAdvice(new GlobalExceptionHandler())
             .build();
 
@@ -47,28 +54,34 @@ class VerificationCodeTests {
     }
 
     /**
-     * 模拟首次发送、限频拦截和限频到期后的重发。
+     * 校验异步发送的验证码与缓存一致，并限制重复申请。
      *
      * @throws Exception 模拟请求失败时抛出
      */
     @Test
-    void resendsAfterCooldown() throws Exception {
-        String body = "{\"phone\":\"13800000000\"}";
-        String codeKey = "verification_code:13800000000";
+    void sendsAndCachesCode() throws Exception {
         when(redis.opsForValue()).thenReturn(values);
-        when(values.setIfAbsent("verification_code_limit:13800000000", 1, 60, TimeUnit.SECONDS))
-                .thenReturn(true, false, true);
+        when(values.setIfAbsent(LIMIT, 1, 60, TimeUnit.SECONDS)).thenReturn(true, false, true);
 
-        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(body))
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data").doesNotExist());
-        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(body))
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(jsonPath("$.errorCode").value("AUTH-20000"));
-        // 被拦截的请求不能覆盖原验证码。
-        verify(values).set(eq(codeKey), matches("[0-9]{6}"), eq(5L), eq(TimeUnit.MINUTES));
 
-        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(body))
+        // 短信任务尚未执行时，接口已返回且验证码已缓存。
+        verifyNoInteractions(helper);
+        var code = ArgumentCaptor.forClass(String.class);
+        verify(values).set(eq(CODE), code.capture(), eq(5L), eq(TimeUnit.MINUTES));
+        assertThat(code.getValue()).matches("[0-9]{6}");
+        var task = ArgumentCaptor.forClass(Runnable.class);
+        verify(executor).execute(task.capture());
+        task.getValue().run();
+
+        verify(helper).sendMessage("13800000000", "{\"code\":\"" + code.getValue() + "\",\"min\":\"5\"}");
+
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(jsonPath("$.success").value(true));
-        verify(values, times(2)).set(eq(codeKey), matches("[0-9]{6}"), eq(5L), eq(TimeUnit.MINUTES));
+        verify(executor, times(2)).execute(any(Runnable.class));
     }
 }
