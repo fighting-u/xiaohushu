@@ -42,6 +42,8 @@
         <mybatis-spring-boot.version>3.0.5</mybatis-spring-boot.version>
         <!-- Druid 连接池，使用 Spring Boot 3 专用 Starter -->
         <druid.version>1.2.28</druid.version>
+        <!-- Sa-Token 认证与鉴权 -->
+        <sa-token.version>1.46.0</sa-token.version>
         <spring-cloud-alibaba.version>2025.0.0.0</spring-cloud-alibaba.version>
         <spring-cloud.version>2025.0.3</spring-cloud.version>
         <lombok.version>1.18.30</lombok.version>
@@ -76,6 +78,13 @@
                 <groupId>com.alibaba</groupId>
                 <artifactId>druid-spring-boot-3-starter</artifactId>
                 <version>${druid.version}</version>
+            </dependency>
+
+            <!-- Sa-Token 权限认证，使用 Spring Boot 3 专用 Starter -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-spring-boot3-starter</artifactId>
+                <version>${sa-token.version}</version>
             </dependency>
 
             <!-- Spring Boot 官方依赖管理（包含 Jackson BOM） -->

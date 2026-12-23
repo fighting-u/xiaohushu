@@ -18,6 +18,12 @@
     <description>小狐书：认证服务（负责处理用户登录、注册、账号注销等）</description>
 
     <dependencies>
+        <!-- Sa-Token 用户认证与鉴权 -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-boot3-starter</artifactId>
+        </dependency>
+
         <!-- MyBatis 自动配置，整合 Spring 数据源和 Mapper 接口 -->
         <dependency>
             <groupId>org.mybatis.spring.boot</groupId>
