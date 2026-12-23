@@ -100,6 +100,13 @@
                 <version>${sa-token.version}</version>
             </dependency>
 
+            <!-- Sa-Token 使用 Jackson 序列化会话并存入 Redis -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-redis-jackson</artifactId>
+                <version>${sa-token.version}</version>
+            </dependency>
+
             <!-- Guava 集合与缓存工具 -->
             <dependency>
                 <groupId>com.google.guava</groupId>

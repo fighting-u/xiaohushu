@@ -24,6 +24,12 @@
             <artifactId>sa-token-spring-boot3-starter</artifactId>
         </dependency>
 
+        <!-- Sa-Token 使用 Redis 保存登录令牌和会话，采用 Jackson 序列化 -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-redis-jackson</artifactId>
+        </dependency>
+
         <!-- MyBatis 自动配置，整合 Spring 数据源和 Mapper 接口 -->
         <dependency>
             <groupId>org.mybatis.spring.boot</groupId>
