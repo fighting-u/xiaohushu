@@ -15,7 +15,8 @@ public enum ResponseCodeEnum implements BaseExceptionInterface {
 
     // AUTH 前缀用于区分认证服务与其他服务的错误码。
     SYSTEM_ERROR("AUTH-10000", "出错啦，后台小哥正在努力修复中..."),
-    PARAM_NOT_VALID("AUTH-10001", "参数错误");
+    PARAM_NOT_VALID("AUTH-10001", "参数错误"),
+    VERIFICATION_CODE_SEND_FREQUENTLY("AUTH-20000", "请求太频繁，同一手机号每60秒只能获取一次验证码");
 
     private final String errorCode;
     private final String errorMessage;
