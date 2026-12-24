@@ -1,13 +1,18 @@
 package com.hly.xiaohushu.auth.exception;
 
 import com.hly.framework.common.exception.BizException;
-import com.hly.xiaohushu.auth.controller.TestController;
+import com.hly.framework.common.response.Response;
 import com.hly.xiaohushu.auth.enums.ResponseCodeEnum;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -21,7 +26,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  **/
 class GlobalExceptionHandlerTests {
 
-    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new TestController(), new ErrorController())
+    /**
+     * 独立装配 MockMvc 与全局异常处理器。
+     */
+    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new ErrorController())
             .setControllerAdvice(new GlobalExceptionHandler()).build();
 
     /**
@@ -91,10 +99,21 @@ class GlobalExceptionHandlerTests {
     /**
      * @author: hly
      * @date: 2026-12-22
-     * @description: 仅在测试中模拟业务异常和除零异常。
+     * @description: 仅在测试中模拟参数校验、业务异常和除零异常。
      **/
     @RestController
     static class ErrorController {
+
+        /**
+         * 模拟带参数校验的 POST 接口。
+         *
+         * @param user 待校验的用户信息
+         * @return 校验通过后的用户信息
+         */
+        @PostMapping("/test2")
+        public Response<TestUser> validateUser(@RequestBody @Validated TestUser user) {
+            return Response.success(user);
+        }
 
         /**
          * 模拟业务校验失败。
@@ -115,5 +134,20 @@ class GlobalExceptionHandlerTests {
         public void systemError() {
             throw new ArithmeticException("/ by zero");
         }
+    }
+
+    /**
+     * @author: hly
+     * @date: 2026-12-24
+     * @description: 仅在单元测试中用于验证参数校验逻辑的请求体对象。
+     **/
+    @Data
+    static class TestUser {
+
+        /**
+         * 昵称，必填且不能只包含空白字符。
+         */
+        @NotBlank(message = "昵称不能为空")
+        private String nickName;
     }
 }
