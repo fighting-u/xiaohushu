@@ -84,6 +84,19 @@ class GlobalExceptionHandlerTests {
     }
 
     /**
+     * 验证 Guava Preconditions 抛出的非法参数异常返回参数错误码及提示信息。
+     *
+     * @throws Exception 模拟请求失败时抛出
+     */
+    @Test
+    void handlesIllegalArgumentException() throws Exception {
+        mvc.perform(get("/illegal-arg"))
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("AUTH-10001"))
+                .andExpect(jsonPath("$.message").value("验证码不能为空"));
+    }
+
+    /**
      * 验证系统异常隐藏内部错误信息。
      *
      * @throws Exception 模拟请求失败时抛出
@@ -123,6 +136,16 @@ class GlobalExceptionHandlerTests {
         @GetMapping("/biz")
         public void businessError() {
             throw new BizException(ResponseCodeEnum.PARAM_NOT_VALID);
+        }
+
+        /**
+         * 模拟 Guava Preconditions 参数校验失败。
+         *
+         * @throws IllegalArgumentException 始终抛出非法参数异常
+         */
+        @GetMapping("/illegal-arg")
+        public void illegalArgument() {
+            throw new IllegalArgumentException("验证码不能为空");
         }
 
         /**

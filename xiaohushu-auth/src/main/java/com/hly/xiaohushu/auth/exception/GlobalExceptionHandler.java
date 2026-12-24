@@ -57,6 +57,21 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * 捕获 Guava Preconditions 等抛出的非法参数异常。
+     *
+     * @param request 当前请求
+     * @param e 非法参数异常
+     * @return 参数错误响应
+     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public Response<Object> handleIllegalArgumentException(HttpServletRequest request, IllegalArgumentException e) {
+        String errorCode = ResponseCodeEnum.PARAM_NOT_VALID.getErrorCode();
+        String errorMessage = e.getMessage();
+        log.warn("参数校验失败 路径={} 错误码={} 提示={}", request.getRequestURI(), errorCode, errorMessage);
+        return Response.fail(errorCode, errorMessage);
+    }
+
+    /**
      * 处理请求体缺失或 JSON 格式错误。
      *
      * @param request 当前请求
