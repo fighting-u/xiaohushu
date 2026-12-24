@@ -1,0 +1,42 @@
+package com.hly.xiaohushu.auth.controller;
+
+import com.hly.framework.biz.operationlog.aspect.ApiOperationLog;
+import com.hly.framework.common.response.Response;
+import com.hly.xiaohushu.auth.model.vo.user.UserLoginReqVO;
+import com.hly.xiaohushu.auth.service.UserService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @author: hly
+ * @date: 2026-12-24
+ * @description: 用户认证接口控制器。
+ **/
+@RestController
+@RequestMapping("/user")
+@Slf4j
+@RequiredArgsConstructor
+public class UserController {
+
+    /**
+     * 用户认证业务服务
+     */
+    private final UserService userService;
+
+    /**
+     * 用户登录/注册接口。
+     *
+     * @param userLoginReqVO 登录请求参数
+     * @return 登录成功后的 Token 令牌
+     */
+    @PostMapping("/login")
+    @ApiOperationLog(description = "用户登录/注册")
+    public Response<String> loginAndRegister(@Validated @RequestBody UserLoginReqVO userLoginReqVO) {
+        return userService.loginAndRegister(userLoginReqVO);
+    }
+}

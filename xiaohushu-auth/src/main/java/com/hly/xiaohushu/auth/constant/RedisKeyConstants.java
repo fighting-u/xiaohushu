@@ -11,8 +11,25 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RedisKeyConstants {
 
+    /**
+     * 验证码 KEY 前缀
+     */
     private static final String VERIFICATION_CODE_KEY_PREFIX = "verification_code:";
+
+    /**
+     * 验证码发送频率限制 KEY 前缀
+     */
     private static final String VERIFICATION_CODE_LIMIT_KEY_PREFIX = "verification_code_limit:";
+
+    /**
+     * 小狐书全局 ID 生成器 KEY
+     */
+    public static final String XIAOHUSHU_ID_GENERATOR_KEY = "xiaohushu_id_generator";
+
+    /**
+     * 用户角色数据 KEY 前缀
+     */
+    private static final String USER_ROLES_KEY_PREFIX = "user:roles:";
 
     /**
      * 构建登录校验使用的验证码key。
@@ -32,5 +49,15 @@ public final class RedisKeyConstants {
      */
     public static String buildVerificationCodeLimitKey(String phone) {
         return VERIFICATION_CODE_LIMIT_KEY_PREFIX + phone;
+    }
+
+    /**
+     * 构建用户角色缓存 Key。
+     *
+     * @param phone 手机号
+     * @return 用户角色缓存 Key
+     */
+    public static String buildUserRoleKey(String phone) {
+        return USER_ROLES_KEY_PREFIX + phone;
     }
 }
