@@ -18,6 +18,12 @@
     <description>小狐书：网关服务（负责路由转发、接口鉴权等功能）</description>
 
     <dependencies>
+        <!-- 通用模块，提供统一工具类、Jackson 及 Lombok 传递依赖 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-common</artifactId>
+        </dependency>
+
         <!-- Nacos 服务注册与发现 -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
@@ -34,6 +40,30 @@
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
+        <!-- Sa-Token 响应式权限认证（WebFlux / Gateway 专用，适配 Spring Boot 3） -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-reactor-spring-boot3-starter</artifactId>
+        </dependency>
+
+        <!-- Sa-Token 整合 Redis（使用 Jackson 序列化，与认证服务共享登录会话） -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-redis-jackson</artifactId>
+        </dependency>
+
+        <!-- Spring Data Redis，用于查询 Redis 中的用户角色与权限数据 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <!-- Lettuce Redis 连接池 -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-pool2</artifactId>
         </dependency>
 
         <!-- Spring Boot 测试支持，包含 JUnit 5 和 AssertJ -->

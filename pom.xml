@@ -102,6 +102,13 @@
                 <version>${sa-token.version}</version>
             </dependency>
 
+            <!-- Sa-Token 响应式权限认证（Gateway / WebFlux 专用，适配 Spring Boot 3） -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-reactor-spring-boot3-starter</artifactId>
+                <version>${sa-token.version}</version>
+            </dependency>
+
             <!-- Sa-Token 使用 Jackson 序列化会话并存入 Redis -->
             <dependency>
                 <groupId>cn.dev33</groupId>

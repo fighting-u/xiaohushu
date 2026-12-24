@@ -22,3 +22,27 @@ spring:
                 - Path=/auth/**
               filters:
                 - StripPrefix=1
+
+# TODO 后续接入 Nacos 配置中心后，将多服务共用的 Sa-Token 配置抽离为 Nacos 共享配置，避免各服务重复维护
+# Sa-Token 认证与鉴权配置（https://sa-token.cc），需与认证服务保持一致
+sa-token:
+  # Token 请求头名称
+  token-name: Authorization
+  # Token 前缀，请求格式为 Authorization: Bearer <token>
+  token-prefix: Bearer
+  # Token 有效期为 30 天，单位为秒，-1 表示永久有效
+  timeout: 2592000
+  # Token 允许的最大空闲时间，单位为秒，-1 表示不限制
+  active-timeout: -1
+  # 允许同一账号在多处同时登录
+  is-concurrent: true
+  # 同一账号多次登录时共用一个 Token
+  is-share: true
+  # 使用 64 位随机字符串风格生成 Token
+  token-style: random-64
+  # 仅从 HTTP 请求头读取 Token，关闭 Cookie 与请求体读取渠道
+  is-read-header: true
+  is-read-cookie: false
+  is-read-body: false
+  # 输出 Sa-Token 操作日志
+  is-log: true

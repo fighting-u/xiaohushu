@@ -122,9 +122,9 @@ class PushRolePermissions2RedisRunnerTests {
         // 执行启动同步任务
         runner.run(new DefaultApplicationArguments());
 
-        // 校验写入 Redis 的 Key 和 JSON 内容正确且过滤了未启用权限
-        String expectedKey = RedisKeyConstants.buildRolePermissionsKey(1L);
-        String expectedJson = JsonUtils.toJsonString(List.of(publishNote, publishComment));
+        // 校验写入 Redis 的 Key（按角色标识）和 JSON 内容（权限标识集合）正确且过滤了未启用权限
+        String expectedKey = RedisKeyConstants.buildRolePermissionsKey("common_user");
+        String expectedJson = JsonUtils.toJsonString(List.of("app:note:publish", "app:comment:publish"));
         verify(valueOperations).set(eq(expectedKey), eq(expectedJson));
     }
 
@@ -142,7 +142,7 @@ class PushRolePermissions2RedisRunnerTests {
         // 确认未触发任何 Mapper 查询和权限写入操作
         verifyNoInteractions(roleDOMapper, rolePermissionDOMapper, permissionDOMapper);
         verify(valueOperations, never()).set(
-                eq(RedisKeyConstants.buildRolePermissionsKey(1L)),
+                eq(RedisKeyConstants.buildRolePermissionsKey("common_user")),
                 org.mockito.ArgumentMatchers.any()
         );
     }

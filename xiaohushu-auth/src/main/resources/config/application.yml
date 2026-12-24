@@ -22,10 +22,13 @@ mybatis:
   # 加载 mapper 目录及其子目录中的 SQL 映射文件
   mapper-locations: classpath:/mapper/**/*.xml
 
+# TODO 后续接入 Nacos 配置中心后，将多服务共用的 Sa-Token 配置抽离为 Nacos 共享配置，避免各服务重复维护
 # Sa-Token 认证与鉴权配置（https://sa-token.cc）
 sa-token:
-  # Token 名称，同时也是 Cookie 名称
-  token-name: satoken
+  # Token 请求头名称
+  token-name: Authorization
+  # Token 前缀，请求格式为 Authorization: Bearer <token>
+  token-prefix: Bearer
   # Token 有效期为 30 天，单位为秒，-1 表示永久有效
   timeout: 2592000
   # Token 允许的最大空闲时间，单位为秒，-1 表示不限制
@@ -34,7 +37,11 @@ sa-token:
   is-concurrent: true
   # 同一账号多次登录时共用一个 Token
   is-share: true
-  # 使用 UUID 格式生成 Token
-  token-style: uuid
+  # 使用 64 位随机字符串风格生成 Token
+  token-style: random-64
+  # 仅从 HTTP 请求头读取 Token，关闭 Cookie 与请求体读取渠道
+  is-read-header: true
+  is-read-cookie: false
+  is-read-body: false
   # 输出 Sa-Token 操作日志
   is-log: true

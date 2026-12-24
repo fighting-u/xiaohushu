@@ -3,7 +3,6 @@ package com.hly.xiaohushu.auth.service.impl;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
 import com.hly.framework.common.enums.DeletedEnum;
 import com.hly.framework.common.enums.StatusEnum;
 import com.hly.framework.common.exception.BizException;
@@ -11,8 +10,10 @@ import com.hly.framework.common.response.Response;
 import com.hly.framework.common.util.JsonUtils;
 import com.hly.xiaohushu.auth.constant.RedisKeyConstants;
 import com.hly.xiaohushu.auth.constant.RoleConstants;
+import com.hly.xiaohushu.auth.domain.dataobject.RoleDO;
 import com.hly.xiaohushu.auth.domain.dataobject.UserDO;
 import com.hly.xiaohushu.auth.domain.dataobject.UserRoleDO;
+import com.hly.xiaohushu.auth.domain.mapper.RoleDOMapper;
 import com.hly.xiaohushu.auth.domain.mapper.UserDOMapper;
 import com.hly.xiaohushu.auth.domain.mapper.UserRoleDOMapper;
 import com.hly.xiaohushu.auth.enums.LoginTypeEnum;
@@ -27,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -49,6 +51,11 @@ public class UserServiceImpl implements UserService {
      * 用户角色关联数据访问层
      */
     private final UserRoleDOMapper userRoleDOMapper;
+
+    /**
+     * 角色表数据访问层
+     */
+    private final RoleDOMapper roleDOMapper;
 
     /**
      * Redis 操作模板
@@ -163,10 +170,13 @@ public class UserServiceImpl implements UserService {
                         .build();
                 userRoleDOMapper.insert(userRoleDO);
 
-                // 将该用户的角色 ID 列表存入 Redis，供后续鉴权使用
-                List<Long> roles = Lists.newArrayList();
-                roles.add(RoleConstants.COMMON_USER_ROLE_ID);
-                String userRolesKey = RedisKeyConstants.buildUserRoleKey(phone);
+                // 查询默认普通用户角色信息，提取角色唯一标识
+                RoleDO roleDO = roleDOMapper.selectByPrimaryKey(RoleConstants.COMMON_USER_ROLE_ID);
+
+                // 将该用户的角色标识列表存入 Redis，指定初始容量为 1 减少扩容开销，供网关鉴权查询
+                List<String> roles = new ArrayList<>(1);
+                roles.add(roleDO.getRoleKey());
+                String userRolesKey = RedisKeyConstants.buildUserRoleKey(userId);
                 redisTemplate.opsForValue().set(userRolesKey, JsonUtils.toJsonString(roles));
 
                 return userId;

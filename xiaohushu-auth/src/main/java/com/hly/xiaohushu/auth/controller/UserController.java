@@ -39,4 +39,16 @@ public class UserController {
     public Response<String> loginAndRegister(@Validated @RequestBody UserLoginReqVO userLoginReqVO) {
         return userService.loginAndRegister(userLoginReqVO);
     }
+
+    /**
+     * 账号登出接口。
+     *
+     * @return 登出结果
+     */
+    @PostMapping("/logout")
+    @ApiOperationLog(description = "账号登出")
+    public Response<?> logout() {
+        // TODO 账号退出登录逻辑待实现
+        return Response.success();
+    }
 }

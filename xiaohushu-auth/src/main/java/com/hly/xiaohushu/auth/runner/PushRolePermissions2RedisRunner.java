@@ -101,29 +101,30 @@ public class PushRolePermissions2RedisRunner implements ApplicationRunner {
                         Collectors.toMap(PermissionDO::getId, permissionDO -> permissionDO)
                 );
 
-                // 组织 角色ID -> 权限DO列表 的映射关系
-                Map<Long, List<PermissionDO>> roleIdPermissionDOMap = Maps.newHashMap();
+                // 组织 角色标识 -> 权限标识列表 的映射关系
+                Map<String, List<String>> roleKeyPermissionsMap = Maps.newHashMap();
 
-                // 遍历所有启用的角色，组装对应的权限实体列表
+                // 遍历所有启用的角色，组装对应的权限标识列表
                 roleDOS.forEach(roleDO -> {
                     Long roleId = roleDO.getId();
+                    String roleKey = roleDO.getRoleKey();
                     List<Long> permissionIds = roleIdPermissionIdsMap.get(roleId);
                     if (CollUtil.isNotEmpty(permissionIds)) {
-                        List<PermissionDO> perDOS = Lists.newArrayList();
+                        List<String> permissionKeys = Lists.newArrayList();
                         permissionIds.forEach(permissionId -> {
-                            // 仅收集已启用的 APP 端权限（未启用或非按钮权限在 Map 中不存在会被过滤）
+                            // 仅收集已启用的 APP 端权限标识（未启用或非按钮权限在 Map 中不存在会被过滤）
                             PermissionDO permissionDO = permissionIdDOMap.get(permissionId);
                             if (Objects.nonNull(permissionDO)) {
-                                perDOS.add(permissionDO);
+                                permissionKeys.add(permissionDO.getPermissionKey());
                             }
                         });
-                        roleIdPermissionDOMap.put(roleId, perDOS);
+                        roleKeyPermissionsMap.put(roleKey, permissionKeys);
                     }
                 });
 
-                // 将角色-权限集合以 JSON 字符串形式同步至 Redis，方便网关查询鉴权
-                roleIdPermissionDOMap.forEach((roleId, permissions) -> {
-                    String key = RedisKeyConstants.buildRolePermissionsKey(roleId);
+                // 将角色-权限标识集合以 JSON 字符串形式同步至 Redis，方便网关直接查询鉴权
+                roleKeyPermissionsMap.forEach((roleKey, permissions) -> {
+                    String key = RedisKeyConstants.buildRolePermissionsKey(roleKey);
                     redisTemplate.opsForValue().set(key, JsonUtils.toJsonString(permissions));
                 });
             }
