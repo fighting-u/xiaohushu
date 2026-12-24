@@ -9,6 +9,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.gateway.route.RouteDefinition;
 import org.springframework.cloud.gateway.route.RouteDefinitionLocator;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
@@ -44,6 +47,12 @@ class XiaohushuGatewayRouteTests {
      */
     @Resource
     private StpInterface stpInterface;
+
+    /**
+     * 公共 Redis Starter 自动装配的 RedisTemplate。
+     */
+    @Resource
+    private RedisTemplate<String, Object> redisTemplate;
 
     /**
      * 验证认证服务路由已加载，包含正确的转发目标、路径断言和去前缀过滤器。
@@ -89,5 +98,9 @@ class XiaohushuGatewayRouteTests {
         assertThat(config.getIsReadHeader()).isTrue();
         assertThat(config.getIsReadCookie()).isFalse();
         assertThat(config.getIsReadBody()).isFalse();
+
+        // 验证公共 Redis Starter 自动装配的序列化器已覆盖 Spring Boot 默认 JDK 序列化器
+        assertThat(redisTemplate.getKeySerializer()).isInstanceOf(StringRedisSerializer.class);
+        assertThat(redisTemplate.getValueSerializer()).isInstanceOf(Jackson2JsonRedisSerializer.class);
     }
 }

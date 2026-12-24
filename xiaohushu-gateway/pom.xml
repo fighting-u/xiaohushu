@@ -54,16 +54,10 @@
             <artifactId>sa-token-redis-jackson</artifactId>
         </dependency>
 
-        <!-- Spring Data Redis，用于查询 Redis 中的用户角色与权限数据 -->
+        <!-- Redis 公共组件，提供 RedisTemplate 统一序列化与 Lettuce 连接池 -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-redis</artifactId>
-        </dependency>
-
-        <!-- Lettuce Redis 连接池 -->
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-pool2</artifactId>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-spring-boot-starter-redis</artifactId>
         </dependency>
 
         <!-- Spring Boot 测试支持，包含 JUnit 5 和 AssertJ -->

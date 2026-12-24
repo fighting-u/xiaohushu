@@ -17,5 +17,6 @@
     <modules>
         <module>xiaohushu-common</module>
         <module>xiaohushu-spring-boot-starter-biz-operationlog</module>
+        <module>xiaohushu-spring-boot-starter-redis</module>
     </modules>
 </project>

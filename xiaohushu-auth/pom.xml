@@ -55,16 +55,10 @@
             <artifactId>dypnsapi20170525</artifactId>
         </dependency>
 
-        <!-- Spring Data Redis，默认使用 Lettuce 客户端 -->
+        <!-- Redis 公共组件，提供 RedisTemplate 统一序列化与 Lettuce 连接池 -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-redis</artifactId>
-        </dependency>
-
-        <!-- Lettuce 连接池 -->
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-pool2</artifactId>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-spring-boot-starter-redis</artifactId>
         </dependency>
 
         <!-- 通用模块，提供统一响应和业务异常 -->

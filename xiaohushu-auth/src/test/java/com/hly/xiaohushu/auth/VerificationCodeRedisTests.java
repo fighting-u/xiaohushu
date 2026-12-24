@@ -4,8 +4,8 @@ import com.aliyun.dypnsapi20170525.Client;
 import com.aliyun.dypnsapi20170525.models.SendSmsVerifyCodeRequest;
 import com.aliyun.dypnsapi20170525.models.SendSmsVerifyCodeResponse;
 import com.aliyun.dypnsapi20170525.models.SendSmsVerifyCodeResponseBody;
+import com.hly.framework.redis.config.RedisTemplateAutoConfiguration;
 import com.hly.xiaohushu.auth.config.ThreadPoolConfig;
-import com.hly.xiaohushu.auth.config.RedisTemplateConfig;
 import com.hly.xiaohushu.auth.constant.RedisKeyConstants;
 import com.hly.xiaohushu.auth.model.vo.verificationcode.SendVerificationCodeReqVO;
 import com.hly.xiaohushu.auth.service.impl.VerificationCodeServiceImpl;
@@ -32,7 +32,7 @@ import static org.mockito.Mockito.*;
  * @date: 2026-12-23
  * @description: 使用真实 Redis 和模拟短信客户端验证验证码写入与限频。
  **/
-@SpringBootTest(classes = {RedisTemplateConfig.class, RedisAutoConfiguration.class, ThreadPoolConfig.class,
+@SpringBootTest(classes = {RedisTemplateAutoConfiguration.class, RedisAutoConfiguration.class, ThreadPoolConfig.class,
         AliyunAccessKeyProperties.class, AliyunSmsProperties.class, AliyunSmsClientConfig.class,
         AliyunSmsHelper.class, VerificationCodeServiceImpl.class}, properties = {
         "ALIBABA_CLOUD_ACCESS_KEY_ID=test", "ALIBABA_CLOUD_ACCESS_KEY_SECRET=test"

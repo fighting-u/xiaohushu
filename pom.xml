@@ -74,6 +74,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!-- Redis 公共组件，统一提供 RedisTemplate 序列化配置 -->
+            <dependency>
+                <groupId>com.hly</groupId>
+                <artifactId>xiaohushu-spring-boot-starter-redis</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!-- 统一管理 MyBatis Spring Boot Starter 版本 -->
             <dependency>
                 <groupId>org.mybatis.spring.boot</groupId>
