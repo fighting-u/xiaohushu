@@ -2,6 +2,7 @@ package com.hly.xiaohushu.auth.service.impl;
 
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.hly.framework.common.enums.DeletedEnum;
 import com.hly.framework.common.enums.StatusEnum;
@@ -23,7 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -55,6 +56,11 @@ public class UserServiceImpl implements UserService {
     private final RedisTemplate<String, Object> redisTemplate;
 
     /**
+     * 编程式事务模板
+     */
+    private final TransactionTemplate transactionTemplate;
+
+    /**
      * 处理用户登录与自动注册。
      *
      * @param userLoginReqVO 用户登录请求参数
@@ -80,9 +86,7 @@ public class UserServiceImpl implements UserService {
                 String verificationCode = userLoginReqVO.getCode();
 
                 // 校验入参验证码是否为空
-                if (StringUtils.isBlank(verificationCode)) {
-                    return Response.fail(ResponseCodeEnum.PARAM_NOT_VALID.getErrorCode(), "验证码不能为空");
-                }
+                Preconditions.checkArgument(StringUtils.isNotBlank(verificationCode), "验证码不能为空");
 
                 // 构建验证码 Redis Key 并查询已发送的验证码
                 String key = RedisKeyConstants.buildVerificationCodeKey(phone);
@@ -122,48 +126,56 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
-     * 系统自动注册新用户，分配默认普通用户角色并缓存角色信息至 Redis。
+     * 系统自动注册新用户，通过编程式事务保证建号与分配默认角色的原子性，并缓存角色信息至 Redis。
      *
      * @param phone 手机号
-     * @return 新注册用户的主键 ID
+     * @return 新注册用户的主键 ID，注册异常回滚时返回 null
      */
-    @Transactional(rollbackFor = Exception.class)
-    public Long registerUser(String phone) {
-        // 获取全局自增的小狐书 ID
-        Long xiaohushuId = redisTemplate.opsForValue().increment(RedisKeyConstants.XIAOHUSHU_ID_GENERATOR_KEY);
+    private Long registerUser(String phone) {
+        return transactionTemplate.execute(status -> {
+            try {
+                // 获取全局自增的小狐书 ID
+                Long xiaohushuId = redisTemplate.opsForValue().increment(RedisKeyConstants.XIAOHUSHU_ID_GENERATOR_KEY);
 
-        UserDO userDO = UserDO.builder()
-                .phone(phone)
-                .xiaohushuId(String.valueOf(xiaohushuId)) // 自动生成小狐书号 ID
-                .nickname("小红薯" + xiaohushuId) // 自动生成默认昵称，如：小红薯10000
-                .status(StatusEnum.ENABLE.getValue()) // 状态为启用
-                .createTime(LocalDateTime.now())
-                .updateTime(LocalDateTime.now())
-                .isDeleted(DeletedEnum.NO.getValue()) // 逻辑未删除
-                .build();
+                UserDO userDO = UserDO.builder()
+                        .phone(phone)
+                        .xiaohushuId(String.valueOf(xiaohushuId)) // 自动生成小狐书号 ID
+                        .nickname("小红薯" + xiaohushuId) // 自动生成默认昵称，如：小红薯10000
+                        .status(StatusEnum.ENABLE.getValue()) // 状态为启用
+                        .createTime(LocalDateTime.now())
+                        .updateTime(LocalDateTime.now())
+                        .isDeleted(DeletedEnum.NO.getValue()) // 逻辑未删除
+                        .build();
 
-        // 新增用户入库，MyBatis 自动回填自增主键 ID
-        userDOMapper.insert(userDO);
+                // 新增用户入库，MyBatis 自动回填自增主键 ID
+                userDOMapper.insert(userDO);
 
-        // 获取刚刚添加入库的用户 ID
-        Long userId = userDO.getId();
+                // 获取刚刚添加入库的用户 ID
+                Long userId = userDO.getId();
 
-        // 给该用户分配默认普通用户角色并入库
-        UserRoleDO userRoleDO = UserRoleDO.builder()
-                .userId(userId)
-                .roleId(RoleConstants.COMMON_USER_ROLE_ID)
-                .createTime(LocalDateTime.now())
-                .updateTime(LocalDateTime.now())
-                .isDeleted(DeletedEnum.NO.getValue())
-                .build();
-        userRoleDOMapper.insert(userRoleDO);
+                // 给该用户分配默认普通用户角色并入库
+                UserRoleDO userRoleDO = UserRoleDO.builder()
+                        .userId(userId)
+                        .roleId(RoleConstants.COMMON_USER_ROLE_ID)
+                        .createTime(LocalDateTime.now())
+                        .updateTime(LocalDateTime.now())
+                        .isDeleted(DeletedEnum.NO.getValue())
+                        .build();
+                userRoleDOMapper.insert(userRoleDO);
 
-        // 将该用户的角色 ID 列表存入 Redis，供后续鉴权使用
-        List<Long> roles = Lists.newArrayList();
-        roles.add(RoleConstants.COMMON_USER_ROLE_ID);
-        String userRolesKey = RedisKeyConstants.buildUserRoleKey(phone);
-        redisTemplate.opsForValue().set(userRolesKey, JsonUtils.toJsonString(roles));
+                // 将该用户的角色 ID 列表存入 Redis，供后续鉴权使用
+                List<Long> roles = Lists.newArrayList();
+                roles.add(RoleConstants.COMMON_USER_ROLE_ID);
+                String userRolesKey = RedisKeyConstants.buildUserRoleKey(phone);
+                redisTemplate.opsForValue().set(userRolesKey, JsonUtils.toJsonString(roles));
 
-        return userId;
+                return userId;
+            } catch (Exception e) {
+                // 发生异常时标记事务回滚
+                status.setRollbackOnly();
+                log.error("==> 系统注册用户异常: ", e);
+                return null;
+            }
+        });
     }
 }
