@@ -3,6 +3,9 @@ server:
   port: 8080
 
 spring:
+  application:
+    # 认证服务名称，用于 Nacos 服务注册与发现
+    name: xiaohushu-auth
   profiles:
     # 未显式指定环境时使用本地开发配置
     default: dev
