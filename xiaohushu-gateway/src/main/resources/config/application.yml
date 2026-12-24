@@ -1,0 +1,24 @@
+server:
+  # 网关服务监听端口
+  port: 8000
+
+spring:
+  application:
+    # 网关服务名称，用于 Nacos 服务注册与发现
+    name: xiaohushu-gateway
+  profiles:
+    # 未显式指定环境时使用本地开发配置
+    default: dev
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # 网关路由规则（Spring Cloud 2025 WebFlux 网关配置前缀）
+          routes:
+            # 认证服务路由：将 /auth/** 去掉前缀 /auth 后负载均衡转发到 xiaohushu-auth
+            - id: auth
+              uri: lb://xiaohushu-auth
+              predicates:
+                - Path=/auth/**
+              filters:
+                - StripPrefix=1

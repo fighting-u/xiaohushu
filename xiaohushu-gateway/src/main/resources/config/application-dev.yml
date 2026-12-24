@@ -1,0 +1,15 @@
+spring:
+  config:
+    # 从网关模块或仓库根目录启动时，按 Properties 格式读取 .env，当前目录优先
+    import:
+      - "optional:file:../.env[.properties]"
+      - "optional:file:./.env[.properties]"
+  cloud:
+    nacos:
+      discovery:
+        enabled: true # 启用 Nacos 服务注册与发现
+        group: ${NACOS_GROUP:DEFAULT_GROUP} # 所属分组
+        namespace: ${NACOS_NAMESPACE:xiaohushu} # 命名空间 ID
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848} # Nacos 注册中心服务器地址
+        username: ${NACOS_USERNAME:} # 开启 Nacos 鉴权时的用户名，未开启可留空
+        password: ${NACOS_PASSWORD:} # 开启 Nacos 鉴权时的密码，未开启可留空

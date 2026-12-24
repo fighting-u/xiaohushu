@@ -22,6 +22,8 @@
         <module>xiaohushu-framework</module>
         <!-- 认证服务 -->
         <module>xiaohushu-auth</module>
+        <!-- 网关服务 -->
+        <module>xiaohushu-gateway</module>
     </modules>
 
     <properties>
