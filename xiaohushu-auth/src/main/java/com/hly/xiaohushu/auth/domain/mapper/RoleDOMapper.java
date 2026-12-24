@@ -2,6 +2,8 @@ package com.hly.xiaohushu.auth.domain.mapper;
 
 import com.hly.xiaohushu.auth.domain.dataobject.RoleDO;
 
+import java.util.List;
+
 /**
  * @author: hly
  * @date: 2026-12-24
@@ -56,4 +58,11 @@ public interface RoleDOMapper {
      * @return 受影响的行数
      */
     int updateByPrimaryKey(RoleDO record);
+
+    /**
+     * 查询所有被启用的角色。
+     *
+     * @return 已启用的角色列表
+     */
+    List<RoleDO> selectEnabledList();
 }

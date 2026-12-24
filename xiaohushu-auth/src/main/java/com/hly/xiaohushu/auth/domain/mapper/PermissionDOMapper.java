@@ -2,6 +2,8 @@ package com.hly.xiaohushu.auth.domain.mapper;
 
 import com.hly.xiaohushu.auth.domain.dataobject.PermissionDO;
 
+import java.util.List;
+
 /**
  * @author: hly
  * @date: 2026-12-24
@@ -56,4 +58,11 @@ public interface PermissionDOMapper {
      * @return 受影响的行数
      */
     int updateByPrimaryKey(PermissionDO record);
+
+    /**
+     * 查询 APP 端所有被启用的按钮权限。
+     *
+     * @return 已启用的 APP 端权限列表
+     */
+    List<PermissionDO> selectAppEnabledList();
 }

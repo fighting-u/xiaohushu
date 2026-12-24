@@ -1,6 +1,9 @@
 package com.hly.xiaohushu.auth.domain.mapper;
 
 import com.hly.xiaohushu.auth.domain.dataobject.RolePermissionDO;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * @author: hly
@@ -56,4 +59,12 @@ public interface RolePermissionDOMapper {
      * @return 受影响的行数
      */
     int updateByPrimaryKey(RolePermissionDO record);
+
+    /**
+     * 根据角色 ID 集合批量查询角色权限关联记录。
+     *
+     * @param roleIds 角色 ID 集合
+     * @return 角色权限关联列表
+     */
+    List<RolePermissionDO> selectByRoleIds(@Param("roleIds") List<Long> roleIds);
 }

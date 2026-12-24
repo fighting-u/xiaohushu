@@ -31,6 +31,13 @@
         where id = #{id,jdbcType=BIGINT}
     </select>
 
+    <!-- 查询 APP 端所有被启用的按钮权限（type = 3 表示按钮权限） -->
+    <select id="selectAppEnabledList" resultMap="BaseResultMap">
+        select id, name, permission_key
+        from t_permission
+        where status = 0 and type = 3 and is_deleted = 0
+    </select>
+
     <!-- 根据主键删除权限记录 -->
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete from t_permission

@@ -27,6 +27,13 @@
         where id = #{id,jdbcType=BIGINT}
     </select>
 
+    <!-- 查询所有被启用的角色（仅查询必要字段以提升性能） -->
+    <select id="selectEnabledList" resultMap="BaseResultMap">
+        select id, role_key, role_name
+        from t_role
+        where status = 0 and is_deleted = 0
+    </select>
+
     <!-- 根据主键删除角色记录 -->
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete from t_role

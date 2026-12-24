@@ -32,6 +32,16 @@ public final class RedisKeyConstants {
     private static final String USER_ROLES_KEY_PREFIX = "user:roles:";
 
     /**
+     * 角色对应的权限集合 KEY 前缀
+     */
+    private static final String ROLE_PERMISSIONS_KEY_PREFIX = "role:permissions:";
+
+    /**
+     * 角色权限同步标记 KEY（分布式锁标识，防止集群部署重复同步）
+     */
+    public static final String PUSH_PERMISSION_FLAG = "push_permission_flag";
+
+    /**
      * 构建登录校验使用的验证码key。
      *
      * @param phone 手机号
@@ -59,5 +69,15 @@ public final class RedisKeyConstants {
      */
     public static String buildUserRoleKey(String phone) {
         return USER_ROLES_KEY_PREFIX + phone;
+    }
+
+    /**
+     * 构建角色对应的权限集合缓存 Key。
+     *
+     * @param roleId 角色 ID
+     * @return 角色权限集合缓存 Key
+     */
+    public static String buildRolePermissionsKey(Long roleId) {
+        return ROLE_PERMISSIONS_KEY_PREFIX + roleId;
     }
 }
