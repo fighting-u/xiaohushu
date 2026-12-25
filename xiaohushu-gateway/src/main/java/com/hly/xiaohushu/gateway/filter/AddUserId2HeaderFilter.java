@@ -2,6 +2,7 @@ package com.hly.xiaohushu.gateway.filter;
 
 import cn.dev33.satoken.reactor.context.SaReactorSyncHolder;
 import cn.dev33.satoken.stp.StpUtil;
+import com.hly.framework.common.constant.GlobalConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -21,9 +22,9 @@ import java.util.Objects;
 public class AddUserId2HeaderFilter implements GlobalFilter {
 
     /**
-     * 透传给下游服务的用户 ID 请求头名称
+     * 透传给下游服务的用户 ID 请求头名称（复用公共常量）
      */
-    public static final String HEADER_USER_ID = "userId";
+    public static final String HEADER_USER_ID = GlobalConstants.USER_ID;
 
     /**
      * 解析当前请求对应的登录用户 ID，并写入下游请求头；

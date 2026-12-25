@@ -21,8 +21,7 @@ public interface UserService {
     /**
      * 退出登录。
      *
-     * @param userId 当前登录用户 ID
      * @return 登出结果
      */
-    Response<Void> logout(Long userId);
+    Response<Void> logout();
 }

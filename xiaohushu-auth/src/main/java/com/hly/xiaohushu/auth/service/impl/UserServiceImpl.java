@@ -18,6 +18,7 @@ import com.hly.xiaohushu.auth.domain.mapper.UserDOMapper;
 import com.hly.xiaohushu.auth.domain.mapper.UserRoleDOMapper;
 import com.hly.xiaohushu.auth.enums.LoginTypeEnum;
 import com.hly.xiaohushu.auth.enums.ResponseCodeEnum;
+import com.hly.xiaohushu.auth.filter.LoginUserContextHolder;
 import com.hly.xiaohushu.auth.model.vo.user.UserLoginReqVO;
 import com.hly.xiaohushu.auth.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -135,11 +136,13 @@ public class UserServiceImpl implements UserService {
     /**
      * 退出登录。
      *
-     * @param userId 当前登录用户 ID
      * @return 登出结果
      */
     @Override
-    public Response<Void> logout(Long userId) {
+    public Response<Void> logout() {
+        Long userId = LoginUserContextHolder.getUserId();
+        log.info("==> 用户退出登录, userId: {}", userId);
+
         // 退出指定用户 ID 的登录会话（删除 Redis 中对应的 Token 与会话信息）
         StpUtil.logout(userId);
         return Response.success();

@@ -9,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -44,12 +43,11 @@ public class UserController {
     /**
      * 账号登出接口。
      *
-     * @param userId 网关透传的当前登录用户 ID
      * @return 登出结果
      */
     @PostMapping("/logout")
     @ApiOperationLog(description = "账号登出")
-    public Response<Void> logout(@RequestHeader("userId") Long userId) {
-        return userService.logout(userId);
+    public Response<Void> logout() {
+        return userService.logout();
     }
 }
