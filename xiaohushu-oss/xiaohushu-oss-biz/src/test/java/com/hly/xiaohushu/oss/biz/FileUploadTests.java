@@ -1,5 +1,6 @@
 package com.hly.xiaohushu.oss.biz;
 
+import com.hly.xiaohushu.oss.biz.config.MinioProperties;
 import com.hly.xiaohushu.oss.biz.enums.ResponseCodeEnum;
 import com.hly.xiaohushu.oss.biz.factory.FileStrategyFactory;
 import com.hly.xiaohushu.oss.biz.strategy.FileStrategy;
@@ -15,6 +16,8 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -50,6 +53,12 @@ class FileUploadTests {
     private FileStrategy fileStrategy;
 
     /**
+     * MinIO 连接配置属性，用于动态校验返回的外链前缀。
+     */
+    @Autowired
+    private MinioProperties minioProperties;
+
+    /**
      * 模拟 MinIO 客户端，避免单元测试依赖外部 MinIO 服务。
      */
     @MockitoBean
@@ -69,10 +78,13 @@ class FileUploadTests {
                 "mock-image-content".getBytes()
         );
 
+        String expectedUrlPattern = "^" + Pattern.quote(minioProperties.getEndpoint())
+                + "/xiaohushu/[0-9a-f]{32}\\.png$";
+
         mockMvc.perform(multipart("/file/upload").file(file))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data", matchesPattern("^http://127\\.0\\.0\\.1:9000/xiaohushu/[0-9a-f]{32}\\.png$")));
+                .andExpect(jsonPath("$.data", matchesPattern(expectedUrlPattern)));
 
         // 验证确实调用了 MinIO 客户端上传方法
         verify(minioClient).putObject(any(PutObjectArgs.class));

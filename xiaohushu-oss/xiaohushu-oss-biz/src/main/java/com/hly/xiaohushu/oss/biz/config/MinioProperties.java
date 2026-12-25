@@ -7,9 +7,9 @@ import org.springframework.stereotype.Component;
 /**
  * @author: hly
  * @date: 2026-12-25
- * @description: MinIO 对象存储配置属性类，绑定配置文件中 minio 前缀下的连接信息
+ * @description: MinIO 对象存储配置属性类，绑定配置文件中 storage.minio 前缀下的连接信息
  **/
-@ConfigurationProperties(prefix = "minio")
+@ConfigurationProperties(prefix = "storage.minio")
 @Component
 @Data
 public class MinioProperties {

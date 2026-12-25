@@ -1,7 +1,7 @@
 package com.hly.xiaohushu.auth;
 
 import com.hly.xiaohushu.auth.controller.VerificationCodeController;
-import com.hly.xiaohushu.auth.exception.GlobalExceptionHandler;
+import com.hly.framework.web.exception.GlobalExceptionHandler;
 import com.hly.xiaohushu.auth.service.impl.VerificationCodeServiceImpl;
 import com.hly.xiaohushu.auth.sms.AliyunSmsHelper;
 import org.junit.jupiter.api.Test;
@@ -38,7 +38,7 @@ class VerificationCodeTests {
     private final ThreadPoolTaskExecutor executor = Mockito.mock();
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(
                     new VerificationCodeController(new VerificationCodeServiceImpl(redis, helper, executor)))
-            .setControllerAdvice(new GlobalExceptionHandler())
+            .setControllerAdvice(new GlobalExceptionHandler("AUTH"))
             .build();
 
     /**

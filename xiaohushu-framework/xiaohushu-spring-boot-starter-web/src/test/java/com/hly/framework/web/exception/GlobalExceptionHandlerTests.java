@@ -1,12 +1,15 @@
-package com.hly.xiaohushu.auth.exception;
+package com.hly.framework.web.exception;
 
+import com.hly.framework.common.exception.BaseExceptionInterface;
 import com.hly.framework.common.exception.BizException;
 import com.hly.framework.common.response.Response;
-import com.hly.xiaohushu.auth.enums.ResponseCodeEnum;
+import com.hly.framework.web.config.WebExceptionProperties;
+import com.hly.framework.web.config.XiaohushuWebAutoConfiguration;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.annotation.Validated;
@@ -15,25 +18,27 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 /**
  * @author: hly
- * @date: 2026-12-22
- * @description: 独立验证认证接口的校验和异常响应，无需连接数据库。
+ * @date: 2026-12-25
+ * @description: 公共全局异常处理器与服务前缀自动推导单元测试
  **/
 class GlobalExceptionHandlerTests {
 
     /**
-     * 独立装配 MockMvc 与全局异常处理器。
+     * 独立装配 MockMvc 与带 AUTH 前缀的公共全局异常处理器。
      */
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new ErrorController())
-            .setControllerAdvice(new GlobalExceptionHandler()).build();
+            .setControllerAdvice(new GlobalExceptionHandler("AUTH"))
+            .build();
 
     /**
-     * 验证合法昵称可以正常返回。
+     * 验证合法请求体可以正常返回。
      *
      * @throws Exception 模拟请求失败时抛出
      */
@@ -45,7 +50,7 @@ class GlobalExceptionHandlerTests {
     }
 
     /**
-     * 验证空白昵称返回字段名和校验提示。
+     * 验证空白昵称返回字段名、校验提示以及对应服务前缀的参数错误码。
      *
      * @throws Exception 模拟请求失败时抛出
      */
@@ -67,24 +72,24 @@ class GlobalExceptionHandlerTests {
         for (String body : new String[]{"", "{"}) {
             mvc.perform(post("/test2").contentType(MediaType.APPLICATION_JSON).content(body))
                     .andExpect(jsonPath("$.errorCode").value("AUTH-10001"))
-                    .andExpect(jsonPath("$.message").value("参数错误"));
+                    .andExpect(jsonPath("$.message").value(GlobalExceptionHandler.PARAM_NOT_VALID_MESSAGE));
         }
     }
 
     /**
-     * 验证业务异常优先于通用异常处理。
+     * 验证业务异常保留自身错误码与提示信息。
      *
      * @throws Exception 模拟请求失败时抛出
      */
     @Test
     void preservesBusinessError() throws Exception {
         mvc.perform(get("/biz"))
-                .andExpect(jsonPath("$.errorCode").value("AUTH-10001"))
-                .andExpect(jsonPath("$.message").value("参数错误"));
+                .andExpect(jsonPath("$.errorCode").value("AUTH-20001"))
+                .andExpect(jsonPath("$.message").value("验证码错误"));
     }
 
     /**
-     * 验证 Guava Preconditions 抛出的非法参数异常返回参数错误码及提示信息。
+     * 验证非法参数异常返回参数错误码及具体提示信息。
      *
      * @throws Exception 模拟请求失败时抛出
      */
@@ -106,13 +111,33 @@ class GlobalExceptionHandlerTests {
         mvc.perform(get("/system"))
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.errorCode").value("AUTH-10000"))
-                .andExpect(jsonPath("$.message").value(ResponseCodeEnum.SYSTEM_ERROR.getErrorMessage()));
+                .andExpect(jsonPath("$.message").value(GlobalExceptionHandler.SYSTEM_ERROR_MESSAGE));
+    }
+
+    /**
+     * 验证自动配置能够按优先级推导服务错误码前缀。
+     */
+    @Test
+    void resolvesServiceCodeFromPropertiesOrApplicationName() {
+        WebExceptionProperties props = new WebExceptionProperties();
+        MockEnvironment env = new MockEnvironment().withProperty("spring.application.name", "xiaohushu-oss");
+
+        // 未显式配置时从 spring.application.name 末段推导
+        assertThat(XiaohushuWebAutoConfiguration.resolveServiceCode(props, env)).isEqualTo("OSS");
+
+        // 显式配置 serviceCode 时优先采用显式配置
+        props.setServiceCode("file");
+        assertThat(XiaohushuWebAutoConfiguration.resolveServiceCode(props, env)).isEqualTo("FILE");
+
+        // 均未配置时回退为 SYS
+        assertThat(XiaohushuWebAutoConfiguration.resolveServiceCode(new WebExceptionProperties(), new MockEnvironment()))
+                .isEqualTo("SYS");
     }
 
     /**
      * @author: hly
-     * @date: 2026-12-22
-     * @description: 仅在测试中模拟参数校验、业务异常和除零异常。
+     * @date: 2026-12-25
+     * @description: 仅在测试中模拟参数校验、业务异常和系统异常
      **/
     @RestController
     static class ErrorController {
@@ -130,18 +155,24 @@ class GlobalExceptionHandlerTests {
 
         /**
          * 模拟业务校验失败。
-         *
-         * @throws BizException 始终抛出参数错误
          */
         @GetMapping("/biz")
         public void businessError() {
-            throw new BizException(ResponseCodeEnum.PARAM_NOT_VALID);
+            throw new BizException(new BaseExceptionInterface() {
+                @Override
+                public String getErrorCode() {
+                    return "AUTH-20001";
+                }
+
+                @Override
+                public String getErrorMessage() {
+                    return "验证码错误";
+                }
+            });
         }
 
         /**
-         * 模拟 Guava Preconditions 参数校验失败。
-         *
-         * @throws IllegalArgumentException 始终抛出非法参数异常
+         * 模拟非法参数异常。
          */
         @GetMapping("/illegal-arg")
         public void illegalArgument() {
@@ -149,9 +180,7 @@ class GlobalExceptionHandlerTests {
         }
 
         /**
-         * 模拟除零异常。
-         *
-         * @throws ArithmeticException 始终抛出算术异常
+         * 模拟除零系统异常。
          */
         @GetMapping("/system")
         public void systemError() {
@@ -161,8 +190,8 @@ class GlobalExceptionHandlerTests {
 
     /**
      * @author: hly
-     * @date: 2026-12-24
-     * @description: 仅在单元测试中用于验证参数校验逻辑的请求体对象。
+     * @date: 2026-12-25
+     * @description: 仅在单元测试中用于验证参数校验逻辑的请求体对象
      **/
     @Data
     static class TestUser {

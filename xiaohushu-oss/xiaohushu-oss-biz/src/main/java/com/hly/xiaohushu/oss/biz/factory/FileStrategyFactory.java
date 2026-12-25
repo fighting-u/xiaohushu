@@ -3,11 +3,12 @@ package com.hly.xiaohushu.oss.biz.factory;
 import com.hly.xiaohushu.oss.biz.strategy.FileStrategy;
 import com.hly.xiaohushu.oss.biz.strategy.impl.AliyunOSSFileStrategy;
 import com.hly.xiaohushu.oss.biz.strategy.impl.MinioFileStrategy;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.Objects;
 
 /**
  * @author: hly
@@ -34,9 +35,9 @@ public class FileStrategyFactory {
     @RefreshScope
     public FileStrategy getFileStrategy() {
         // 按需实例化对应存储策略，避免将未启用的策略 Bean 全部加载到容器中
-        if (StringUtils.equals(strategyType, "minio")) {
+        if (Objects.equals(strategyType, "minio")) {
             return new MinioFileStrategy();
-        } else if (StringUtils.equals(strategyType, "aliyun")) {
+        } else if (Objects.equals(strategyType, "aliyun")) {
             return new AliyunOSSFileStrategy();
         }
 

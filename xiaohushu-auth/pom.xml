@@ -85,6 +85,12 @@
             <artifactId>xiaohushu-spring-boot-starter-logging</artifactId>
         </dependency>
 
+        <!-- 统一 Web 公共组件，提供 Servlet 全局异常捕获与 Spring MVC 能力 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-spring-boot-starter-web</artifactId>
+        </dependency>
+
         <!-- 服务监控与健康检查 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

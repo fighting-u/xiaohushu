@@ -33,6 +33,12 @@
             <artifactId>xiaohushu-spring-boot-starter-logging</artifactId>
         </dependency>
 
+        <!-- 统一 Web 公共组件，提供 Servlet 全局异常捕获与 Spring MVC 能力 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-spring-boot-starter-web</artifactId>
+        </dependency>
+
         <!-- Nacos 服务注册与发现 -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
@@ -49,6 +55,25 @@
         <dependency>
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
+        </dependency>
+
+        <!-- 阿里云 OSS 对象存储 SDK -->
+        <dependency>
+            <groupId>com.aliyun.oss</groupId>
+            <artifactId>aliyun-sdk-oss</artifactId>
+        </dependency>
+        <!-- 阿里云 OSS 3.x 在 JDK 11+ 下所需的 JAXB 依赖（jaxb-runtime 不超过 2.3.3） -->
+        <dependency>
+            <groupId>javax.xml.bind</groupId>
+            <artifactId>jaxb-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>javax.activation</groupId>
+            <artifactId>activation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jaxb</groupId>
+            <artifactId>jaxb-runtime</artifactId>
         </dependency>
 
         <!-- Spring MVC 和内嵌 Web 服务器 -->

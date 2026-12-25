@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 指定父项目 -->
+    <parent>
+        <groupId>com.hly</groupId>
+        <artifactId>xiaohushu-framework</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>xiaohushu-spring-boot-starter-web</artifactId>
+    <packaging>jar</packaging>
+    <name>${project.artifactId}</name>
+    <description>小狐书：统一 Web 公共组件（提供 Servlet 全局异常捕获器与自动服务错误码前缀）</description>
+
+    <dependencies>
+        <!-- 通用模块，提供统一响应 Response 与业务异常 BizException -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-common</artifactId>
+        </dependency>
+
+        <!-- Spring Boot 自动装配基础依赖 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+
+        <!-- Spring MVC（仅在 Servlet Web 环境下生效） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- Spring Boot 测试支持，用于独立验证全局异常处理逻辑 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 在 Maven test 阶段发现并执行 JUnit 5 测试 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

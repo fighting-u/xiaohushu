@@ -26,8 +26,16 @@ spring:
         username: ${NACOS_USERNAME:} # 开启 Nacos 鉴权时的用户名，未开启可留空
         password: ${NACOS_PASSWORD:} # 开启 Nacos 鉴权时的密码，未开启可留空
 
-# MinIO 对象存储连接配置，可在仓库根目录的 .env 中覆盖
-minio:
-  endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
-  accessKey: ${MINIO_ACCESS_KEY:xiaohushu}
-  secretKey: ${MINIO_SECRET_KEY:xiaohushu}
+# 对象存储统一配置，具体连接信息可在仓库根目录的 .env 中覆盖
+storage:
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
+    accessKey: ${MINIO_ACCESS_KEY:xiaohushu}
+    secretKey: ${MINIO_SECRET_KEY:xiaohushu}
+  aliyun-oss:
+    # OSS 服务的访问域名，请根据实际使用的 OSS 区域替换为对应的 endpoint
+    endpoint: ${ALIYUN_OSS_ENDPOINT:oss-cn-hangzhou.aliyuncs.com}
+    # 阿里云账号的 AccessKey ID，未单独配置时复用 ALIBABA_CLOUD_ACCESS_KEY_ID
+    accessKey: ${ALIYUN_OSS_ACCESS_KEY:${ALIBABA_CLOUD_ACCESS_KEY_ID:}}
+    # 阿里云账号的 AccessKey Secret，未单独配置时复用 ALIBABA_CLOUD_ACCESS_KEY_SECRET
+    secretKey: ${ALIYUN_OSS_SECRET_KEY:${ALIBABA_CLOUD_ACCESS_KEY_SECRET:}}

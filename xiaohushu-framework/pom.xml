@@ -20,5 +20,6 @@
         <module>xiaohushu-spring-boot-starter-biz-context</module>
         <module>xiaohushu-spring-boot-starter-redis</module>
         <module>xiaohushu-spring-boot-starter-logging</module>
+        <module>xiaohushu-spring-boot-starter-web</module>
     </modules>
 </project>

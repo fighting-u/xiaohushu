@@ -61,6 +61,11 @@
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
         <!-- MinIO 对象存储 Java SDK（8.5.x 适配 JDK 21 与 Spring Boot 3.5） -->
         <minio.version>8.5.17</minio.version>
+        <!-- 阿里云 OSS 对象存储 SDK 及 JDK 11+ 所需的 JAXB 依赖 -->
+        <aliyun-sdk-oss.version>3.17.4</aliyun-sdk-oss.version>
+        <jaxb-api.version>2.3.1</jaxb-api.version>
+        <activation.version>1.1.1</activation.version>
+        <jaxb-runtime.version>2.3.3</jaxb-runtime.version>
     </properties>
 
     <!-- 统一依赖管理 -->
@@ -101,6 +106,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 统一 Web 公共组件，提供 Servlet 全局异常捕获与错误码自动前缀 -->
+            <dependency>
+                <groupId>com.hly</groupId>
+                <artifactId>xiaohushu-spring-boot-starter-web</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!-- 阿里 TransmittableThreadLocal -->
             <dependency>
                 <groupId>com.alibaba</groupId>
@@ -113,6 +125,29 @@
                 <groupId>io.minio</groupId>
                 <artifactId>minio</artifactId>
                 <version>${minio.version}</version>
+            </dependency>
+
+            <!-- 阿里云 OSS 对象存储 SDK -->
+            <dependency>
+                <groupId>com.aliyun.oss</groupId>
+                <artifactId>aliyun-sdk-oss</artifactId>
+                <version>${aliyun-sdk-oss.version}</version>
+            </dependency>
+            <!-- 阿里云 OSS 3.x 在 JDK 11+ 下所需的 JAXB API 与运行时（版本不可高于 2.3.3） -->
+            <dependency>
+                <groupId>javax.xml.bind</groupId>
+                <artifactId>jaxb-api</artifactId>
+                <version>${jaxb-api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>javax.activation</groupId>
+                <artifactId>activation</artifactId>
+                <version>${activation.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.glassfish.jaxb</groupId>
+                <artifactId>jaxb-runtime</artifactId>
+                <version>${jaxb-runtime.version}</version>
             </dependency>
 
             <!-- 统一管理 MyBatis Spring Boot Starter 版本 -->
