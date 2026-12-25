@@ -27,6 +27,12 @@
             <artifactId>xiaohushu-common</artifactId>
         </dependency>
 
+        <!-- 统一日志公共组件，提供公共 Logback 异步滚动配置 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-spring-boot-starter-logging</artifactId>
+        </dependency>
+
         <!-- Spring MVC 和内嵌 Web 服务器 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

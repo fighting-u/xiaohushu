@@ -60,6 +60,12 @@
             <artifactId>xiaohushu-spring-boot-starter-redis</artifactId>
         </dependency>
 
+        <!-- 统一日志公共组件，提供公共 Logback 异步滚动配置 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-spring-boot-starter-logging</artifactId>
+        </dependency>
+
         <!-- Spring Boot 测试支持，包含 JUnit 5 和 AssertJ -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

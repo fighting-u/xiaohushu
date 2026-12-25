@@ -92,6 +92,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 统一日志公共组件，提供默认 Logback 配置与异步滚动归档 -->
+            <dependency>
+                <groupId>com.hly</groupId>
+                <artifactId>xiaohushu-spring-boot-starter-logging</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!-- 阿里 TransmittableThreadLocal -->
             <dependency>
                 <groupId>com.alibaba</groupId>

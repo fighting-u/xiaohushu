@@ -79,6 +79,12 @@
             <artifactId>xiaohushu-spring-boot-starter-biz-context</artifactId>
         </dependency>
 
+        <!-- 统一日志公共组件，提供公共 Logback 异步滚动配置 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-spring-boot-starter-logging</artifactId>
+        </dependency>
+
         <!-- 服务监控与健康检查 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

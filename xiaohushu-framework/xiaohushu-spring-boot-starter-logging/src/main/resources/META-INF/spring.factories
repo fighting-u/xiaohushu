@@ -1,0 +1,2 @@
+org.springframework.boot.env.EnvironmentPostProcessor=\
+com.hly.framework.logging.env.LoggingEnvironmentPostProcessor

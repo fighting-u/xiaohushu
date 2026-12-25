@@ -3,10 +3,15 @@
     <!-- 复用 Spring Boot 的日志格式和颜色转换规则 -->
     <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
 
+    <!-- 自动读取微服务应用名称，用于区分各微服务的日志文件前缀 -->
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="xiaohushu"/>
+    <!-- 日志输出目录，可通过 logging.file.path 按需覆盖 -->
+    <springProperty scope="context" name="logPath" source="logging.file.path" defaultValue="./logs"/>
+
     <!-- 相对于服务启动目录写入日志，每天从序号 0 开始分卷 -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>./logs/auth.%d{yyyy-MM-dd}-%i.log</fileNamePattern>
+            <fileNamePattern>${logPath}/${appName}.%d{yyyy-MM-dd}-%i.log</fileNamePattern>
             <maxFileSize>10MB</maxFileSize>
             <!-- 滚动时清理超过 30 天的历史日志，启动时不清理 -->
             <maxHistory>30</maxHistory>

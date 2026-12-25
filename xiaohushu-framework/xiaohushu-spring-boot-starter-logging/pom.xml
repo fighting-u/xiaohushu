@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 指定父项目 -->
+    <parent>
+        <groupId>com.hly</groupId>
+        <artifactId>xiaohushu-framework</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>xiaohushu-spring-boot-starter-logging</artifactId>
+    <packaging>jar</packaging>
+    <name>${project.artifactId}</name>
+    <description>小狐书：统一日志公共组件（提供默认 Logback 异步滚动配置，后续可扩展 MDC、TraceId 与脱敏）</description>
+
+    <dependencies>
+        <!-- Spring Boot 核心库，提供 EnvironmentPostProcessor 等启动期扩展点 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot</artifactId>
+        </dependency>
+
+        <!-- Spring Boot 日志 Starter，默认集成 SLF4J 与 Logback -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-logging</artifactId>
+        </dependency>
+
+        <!-- Spring Boot 测试支持，用于验证日志默认配置注入逻辑 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 在 Maven test 阶段发现并执行 JUnit 5 测试 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

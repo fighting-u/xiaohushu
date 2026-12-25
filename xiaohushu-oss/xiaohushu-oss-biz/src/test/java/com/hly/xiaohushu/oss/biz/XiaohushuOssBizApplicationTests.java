@@ -1,7 +1,11 @@
 package com.hly.xiaohushu.oss.biz;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.env.Environment;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * @author: hly
@@ -12,10 +16,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 class XiaohushuOssBizApplicationTests {
 
     /**
-     * 验证 Spring 应用上下文能够正常加载。
+     * Spring 环境对象，用于校验公共日志配置是否自动注入。
+     */
+    @Autowired
+    private Environment environment;
+
+    /**
+     * 验证 Spring 应用上下文能够正常加载，且自动应用了统一日志 Starter 的默认配置。
      */
     @Test
     void contextLoads() {
-        // 上下文加载成功即表示对象存储服务骨架配置无误
+        assertThat(environment.getProperty("logging.config"))
+                .isEqualTo("classpath:xiaohushu-logback-spring.xml");
     }
 }
