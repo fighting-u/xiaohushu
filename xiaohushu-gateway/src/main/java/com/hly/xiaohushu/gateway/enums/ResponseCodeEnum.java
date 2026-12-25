@@ -1,0 +1,33 @@
+package com.hly.xiaohushu.gateway.enums;
+
+import com.hly.framework.common.exception.BaseExceptionInterface;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ * @author: hly
+ * @date: 2026-12-25
+ * @description: 网关服务异常响应状态码枚举
+ **/
+@Getter
+@AllArgsConstructor
+public enum ResponseCodeEnum implements BaseExceptionInterface {
+
+    // ----------- 通用异常状态码 -----------
+    SYSTEM_ERROR("500", "系统繁忙，请稍后再试"),
+    UNAUTHORIZED("401", "未登录或登录已过期"),
+    FORBIDDEN("403", "权限不足"),
+
+    // ----------- 业务异常状态码 -----------
+    ;
+
+    /**
+     * 异常码
+     */
+    private final String errorCode;
+
+    /**
+     * 错误信息
+     */
+    private final String errorMessage;
+}

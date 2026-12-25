@@ -1,9 +1,9 @@
 package com.hly.xiaohushu.gateway.auth;
 
+import cn.dev33.satoken.exception.SaTokenException;
 import cn.dev33.satoken.reactor.filter.SaReactorFilter;
 import cn.dev33.satoken.router.SaRouter;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.dev33.satoken.util.SaResult;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,7 +16,8 @@ import org.springframework.context.annotation.Configuration;
 public class SaTokenConfigure {
 
     /**
-     * 注册 Sa-Token 响应式全局过滤器，对网关请求统一执行登录校验与异常处理。
+     * 注册 Sa-Token 响应式全局过滤器，对网关请求统一执行登录校验；
+     * 鉴权异常直接向外抛出，由 GlobalExceptionHandler 统一按 401 / 403 与标准 Response 格式返回。
      *
      * @return Sa-Token 响应式全局过滤器
      */
@@ -36,7 +37,12 @@ public class SaTokenConfigure {
                     // 权限认证：后续按具体业务接口补充对应权限校验（如笔记发布、评论等）
                     // SaRouter.match("/note/publish", r -> StpUtil.checkPermission("app:note:publish"));
                 })
-                // 异常处理：鉴权不通过抛出异常时返回统一提示
-                .setError(e -> SaResult.error(e.getMessage()));
+                // 异常处理：透传原始异常给 GlobalExceptionHandler，避免 SaReactorFilter 默认再包一层 SaTokenException
+                .setError(e -> {
+                    if (e instanceof RuntimeException runtimeException) {
+                        throw runtimeException;
+                    }
+                    throw new SaTokenException(e);
+                });
     }
 }
