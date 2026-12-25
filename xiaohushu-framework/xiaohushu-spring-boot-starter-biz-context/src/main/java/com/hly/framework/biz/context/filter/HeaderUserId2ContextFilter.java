@@ -1,5 +1,6 @@
-package com.hly.xiaohushu.auth.filter;
+package com.hly.framework.biz.context.filter;
 
+import com.hly.framework.biz.context.holder.LoginUserContextHolder;
 import com.hly.framework.common.constant.GlobalConstants;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -7,7 +8,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -15,9 +15,8 @@ import java.io.IOException;
 /**
  * @author: hly
  * @date: 2026-12-25
- * @description: 提取网关透传的 userId 请求头并写入 ThreadLocal 上下文，请求结束后自动清理
+ * @description: 提取网关透传的 userId 请求头并写入 TTL 上下文，请求结束后自动清理
  **/
-@Component
 @Slf4j
 public class HeaderUserId2ContextFilter extends OncePerRequestFilter {
 
@@ -43,14 +42,14 @@ public class HeaderUserId2ContextFilter extends OncePerRequestFilter {
             return;
         }
 
-        // 将用户 ID 写入当前线程上下文，供后续业务层便捷读取
+        // 将用户 ID 写入当前线程上下文，供后续业务层及异步任务读取
         log.info("===== 设置 userId 到 ThreadLocal 中，用户 ID: {}", userId);
         LoginUserContextHolder.setUserId(userId);
 
         try {
             chain.doFilter(request, response);
         } finally {
-            // 请求结束后务必清理 ThreadLocal，防止线程池复用造成内存泄漏或用户信息串号
+            // 请求结束后务必清理上下文，防止线程池复用造成内存泄漏或用户信息串号
             LoginUserContextHolder.remove();
             log.info("===== 删除 ThreadLocal，userId: {}", userId);
         }

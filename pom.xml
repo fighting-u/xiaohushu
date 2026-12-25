@@ -55,6 +55,8 @@
         <guava.version>33.8.0-jre</guava.version>
         <hutool.version>5.8.48</hutool.version>
         <commons-lang3.version>3.22.0</commons-lang3.version>
+        <!-- 阿里 TransmittableThreadLocal，支持线程池异步场景传递线程上下文 -->
+        <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
     </properties>
 
     <!-- 统一依赖管理 -->
@@ -79,6 +81,20 @@
                 <groupId>com.hly</groupId>
                 <artifactId>xiaohushu-spring-boot-starter-redis</artifactId>
                 <version>${revision}</version>
+            </dependency>
+
+            <!-- 用户上下文公共组件，提供请求头 userId 解析与 TTL 上下文传递 -->
+            <dependency>
+                <groupId>com.hly</groupId>
+                <artifactId>xiaohushu-spring-boot-starter-biz-context</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <!-- 阿里 TransmittableThreadLocal -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>transmittable-thread-local</artifactId>
+                <version>${transmittable-thread-local.version}</version>
             </dependency>
 
             <!-- 统一管理 MyBatis Spring Boot Starter 版本 -->

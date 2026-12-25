@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.hly</groupId>
+        <artifactId>xiaohushu-framework</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>xiaohushu-spring-boot-starter-biz-context</artifactId>
+    <packaging>jar</packaging>
+    <name>${project.artifactId}</name>
+    <description>小狐书：用户上下文公共组件（过滤器提取网关透传 userId 并通过 TTL 传递上下文）</description>
+
+    <dependencies>
+        <!-- 通用模块，提供 GlobalConstants、Commons Lang3 及 Lombok -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-common</artifactId>
+        </dependency>
+
+        <!-- 阿里 TransmittableThreadLocal，支持父子线程及线程池上下文传递 -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>transmittable-thread-local</artifactId>
+        </dependency>
+
+        <!-- Spring Web Servlet 过滤器支持 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+    </dependencies>
+</project>

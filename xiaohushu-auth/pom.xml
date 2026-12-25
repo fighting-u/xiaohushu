@@ -73,6 +73,12 @@
             <artifactId>xiaohushu-spring-boot-starter-biz-operationlog</artifactId>
         </dependency>
 
+        <!-- 用户上下文公共组件，自动提取网关透传 userId 到 TTL 上下文 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-spring-boot-starter-biz-context</artifactId>
+        </dependency>
+
         <!-- 服务监控与健康检查 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

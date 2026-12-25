@@ -1,5 +1,6 @@
-package com.hly.xiaohushu.auth.filter;
+package com.hly.framework.biz.context.holder;
 
+import com.alibaba.ttl.TransmittableThreadLocal;
 import com.hly.framework.common.constant.GlobalConstants;
 
 import java.util.HashMap;
@@ -9,15 +10,25 @@ import java.util.Objects;
 /**
  * @author: hly
  * @date: 2026-12-25
- * @description: 基于 ThreadLocal 的登录用户上下文工具类，用于在当前请求线程内传递和获取登录用户 ID
+ * @description: 基于阿里 TransmittableThreadLocal 的登录用户上下文工具类，支持在当前线程及异步线程池中传递用户 ID
  **/
 public class LoginUserContextHolder {
 
     /**
-     * 保存当前请求线程的登录用户上下文，使用 Map 便于后续扩展其他上下文属性
+     * 保存当前请求线程的登录用户上下文；使用 TTL 并在跨线程传递时浅拷贝 Map，避免父子线程并发修改同一 Map
      */
     private static final ThreadLocal<Map<String, Object>> LOGIN_USER_CONTEXT_THREAD_LOCAL =
-            ThreadLocal.withInitial(HashMap::new);
+            new TransmittableThreadLocal<>() {
+                @Override
+                protected Map<String, Object> initialValue() {
+                    return new HashMap<>();
+                }
+
+                @Override
+                public Map<String, Object> copy(Map<String, Object> parentValue) {
+                    return Objects.isNull(parentValue) ? null : new HashMap<>(parentValue);
+                }
+            };
 
     /**
      * 向当前线程上下文写入登录用户 ID。
