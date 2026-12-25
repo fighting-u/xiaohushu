@@ -24,6 +24,8 @@
         <module>xiaohushu-auth</module>
         <!-- 网关服务 -->
         <module>xiaohushu-gateway</module>
+        <!-- 对象存储服务 -->
+        <module>xiaohushu-oss</module>
     </modules>
 
     <properties>

@@ -1,0 +1,11 @@
+server:
+  # 对象存储服务监听端口（与认证服务 8080、网关服务 8000 区分开）
+  port: 8081
+
+spring:
+  application:
+    # 对象存储服务名称
+    name: xiaohushu-oss
+  profiles:
+    # 未显式指定环境时使用本地开发配置
+    default: dev

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 指定父项目 -->
+    <parent>
+        <groupId>com.hly</groupId>
+        <artifactId>xiaohushu-oss</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <!-- 打包方式 -->
+    <packaging>jar</packaging>
+
+    <artifactId>xiaohushu-oss-api</artifactId>
+    <!-- 项目名称 -->
+    <name>${project.artifactId}</name>
+    <!-- 项目描述 -->
+    <description>小狐书：对象存储服务 RPC 层，供其他服务调用</description>
+
+    <dependencies>
+        <!-- 通用模块，提供统一响应、常量与基础异常 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-common</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>
