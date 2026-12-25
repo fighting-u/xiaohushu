@@ -3,10 +3,9 @@ package com.hly.xiaohushu.oss.biz.strategy.impl;
 import com.aliyun.oss.OSS;
 import com.hly.xiaohushu.oss.biz.config.AliyunOSSProperties;
 import com.hly.xiaohushu.oss.biz.strategy.FileStrategy;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
@@ -17,20 +16,18 @@ import java.util.UUID;
  * @description: 阿里云 OSS 文件存储策略实现类
  **/
 @Slf4j
+@RequiredArgsConstructor
 public class AliyunOSSFileStrategy implements FileStrategy {
 
     /**
      * 阿里云 OSS 连接配置属性，用于拼接上传成功后的文件访问地址。
      */
-    @Resource
-    private AliyunOSSProperties aliyunOSSProperties;
+    private final AliyunOSSProperties aliyunOSSProperties;
 
     /**
-     * 阿里云 OSS 客户端实例，懒加载注入以适配未配置凭证时的非阿里云模式。
+     * 阿里云 OSS 客户端实例，用于执行对象上传操作。
      */
-    @Lazy
-    @Resource
-    private OSS ossClient;
+    private final OSS ossClient;
 
     /**
      * 上传文件至阿里云 OSS 存储服务并返回外链访问地址。

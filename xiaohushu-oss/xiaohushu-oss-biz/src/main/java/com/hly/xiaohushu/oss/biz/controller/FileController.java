@@ -2,7 +2,7 @@ package com.hly.xiaohushu.oss.biz.controller;
 
 import com.hly.framework.common.response.Response;
 import com.hly.xiaohushu.oss.biz.service.FileService;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,13 +19,13 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/file")
 @Slf4j
+@RequiredArgsConstructor
 public class FileController {
 
     /**
      * 文件上传业务服务。
      */
-    @Resource
-    private FileService fileService;
+    private final FileService fileService;
 
     /**
      * 接收 multipart/form-data 表单提交的文件并执行上传。

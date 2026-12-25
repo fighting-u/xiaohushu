@@ -1,8 +1,14 @@
 package com.hly.xiaohushu.oss.biz.factory;
 
+import com.aliyun.oss.OSS;
+import com.hly.xiaohushu.oss.biz.config.AliyunOSSProperties;
+import com.hly.xiaohushu.oss.biz.config.MinioProperties;
 import com.hly.xiaohushu.oss.biz.strategy.FileStrategy;
 import com.hly.xiaohushu.oss.biz.strategy.impl.AliyunOSSFileStrategy;
 import com.hly.xiaohushu.oss.biz.strategy.impl.MinioFileStrategy;
+import io.minio.MinioClient;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Bean;
@@ -17,7 +23,28 @@ import java.util.Objects;
  **/
 @Configuration
 @RefreshScope
+@RequiredArgsConstructor
 public class FileStrategyFactory {
+
+    /**
+     * MinIO 连接配置属性。
+     */
+    private final MinioProperties minioProperties;
+
+    /**
+     * MinIO 客户端提供器，仅在启用 minio 策略时按需获取。
+     */
+    private final ObjectProvider<MinioClient> minioClientProvider;
+
+    /**
+     * 阿里云 OSS 连接配置属性。
+     */
+    private final AliyunOSSProperties aliyunOSSProperties;
+
+    /**
+     * 阿里云 OSS 客户端提供器，仅在启用 aliyun 策略时按需获取，避免未配置凭证时提前初始化。
+     */
+    private final ObjectProvider<OSS> ossClientProvider;
 
     /**
      * 当前启用的对象存储类型配置（如 minio、aliyun）。
@@ -34,11 +61,11 @@ public class FileStrategyFactory {
     @Bean
     @RefreshScope
     public FileStrategy getFileStrategy() {
-        // 按需实例化对应存储策略，避免将未启用的策略 Bean 全部加载到容器中
+        // 按需实例化对应存储策略，避免将未启用的策略 Bean 和客户端全部加载到容器中
         if (Objects.equals(strategyType, "minio")) {
-            return new MinioFileStrategy();
+            return new MinioFileStrategy(minioProperties, minioClientProvider.getObject());
         } else if (Objects.equals(strategyType, "aliyun")) {
-            return new AliyunOSSFileStrategy();
+            return new AliyunOSSFileStrategy(aliyunOSSProperties, ossClientProvider.getObject());
         }
 
         throw new IllegalArgumentException("不可用的存储类型");

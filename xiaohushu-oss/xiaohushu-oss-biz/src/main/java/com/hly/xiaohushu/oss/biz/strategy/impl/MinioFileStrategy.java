@@ -4,7 +4,7 @@ import com.hly.xiaohushu.oss.biz.config.MinioProperties;
 import com.hly.xiaohushu.oss.biz.strategy.FileStrategy;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,19 +17,18 @@ import java.util.UUID;
  * @description: MinIO 文件存储策略实现类
  **/
 @Slf4j
+@RequiredArgsConstructor
 public class MinioFileStrategy implements FileStrategy {
 
     /**
      * MinIO 连接配置属性，用于拼接上传成功后的文件访问地址。
      */
-    @Resource
-    private MinioProperties minioProperties;
+    private final MinioProperties minioProperties;
 
     /**
      * MinIO 客户端实例，用于执行对象上传操作。
      */
-    @Resource
-    private MinioClient minioClient;
+    private final MinioClient minioClient;
 
     /**
      * 上传文件至 MinIO 存储服务并返回外链访问地址。

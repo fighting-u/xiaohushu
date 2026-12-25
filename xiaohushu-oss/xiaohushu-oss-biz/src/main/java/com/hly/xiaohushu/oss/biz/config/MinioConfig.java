@@ -1,7 +1,7 @@
 package com.hly.xiaohushu.oss.biz.config;
 
 import io.minio.MinioClient;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -11,13 +11,13 @@ import org.springframework.context.annotation.Configuration;
  * @description: MinIO 客户端配置类，负责初始化并注册 MinioClient Bean
  **/
 @Configuration
+@RequiredArgsConstructor
 public class MinioConfig {
 
     /**
      * MinIO 连接属性配置。
      */
-    @Resource
-    private MinioProperties minioProperties;
+    private final MinioProperties minioProperties;
 
     /**
      * 构建并注册 MinIO 客户端实例。

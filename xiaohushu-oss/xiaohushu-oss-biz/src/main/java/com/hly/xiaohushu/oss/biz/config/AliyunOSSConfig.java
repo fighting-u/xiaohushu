@@ -4,7 +4,7 @@ import com.aliyun.oss.OSS;
 import com.aliyun.oss.OSSClientBuilder;
 import com.aliyun.oss.common.auth.CredentialsProviderFactory;
 import com.aliyun.oss.common.auth.DefaultCredentialProvider;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
@@ -15,13 +15,13 @@ import org.springframework.context.annotation.Lazy;
  * @description: 阿里云 OSS 客户端配置类，负责按需初始化并注册 OSS 客户端 Bean
  **/
 @Configuration
+@RequiredArgsConstructor
 public class AliyunOSSConfig {
 
     /**
      * 阿里云 OSS 连接属性配置。
      */
-    @Resource
-    private AliyunOSSProperties aliyunOSSProperties;
+    private final AliyunOSSProperties aliyunOSSProperties;
 
     /**
      * 构建阿里云 OSS 客户端实例。

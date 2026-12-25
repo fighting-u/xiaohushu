@@ -1,5 +1,7 @@
 package com.hly.xiaohushu.oss.biz;
 
+import com.aliyun.oss.OSS;
+import com.hly.xiaohushu.oss.biz.config.AliyunOSSProperties;
 import com.hly.xiaohushu.oss.biz.config.MinioProperties;
 import com.hly.xiaohushu.oss.biz.enums.ResponseCodeEnum;
 import com.hly.xiaohushu.oss.biz.factory.FileStrategyFactory;
@@ -9,6 +11,8 @@ import com.hly.xiaohushu.oss.biz.strategy.impl.MinioFileStrategy;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -114,8 +118,16 @@ class FileUploadTests {
      * 验证工厂方法能够根据不同 storage.type 返回对应策略，并在非法类型时抛出异常。
      */
     @Test
+    @SuppressWarnings("unchecked")
     void shouldCreateStrategyByTypeAndRejectInvalidType() {
-        FileStrategyFactory factory = new FileStrategyFactory();
+        ObjectProvider<MinioClient> minioProvider = Mockito.mock(ObjectProvider.class);
+        ObjectProvider<OSS> ossProvider = Mockito.mock(ObjectProvider.class);
+        FileStrategyFactory factory = new FileStrategyFactory(
+                new MinioProperties(),
+                minioProvider,
+                new AliyunOSSProperties(),
+                ossProvider
+        );
 
         // 验证 minio 策略创建
         ReflectionTestUtils.setField(factory, "strategyType", "minio");

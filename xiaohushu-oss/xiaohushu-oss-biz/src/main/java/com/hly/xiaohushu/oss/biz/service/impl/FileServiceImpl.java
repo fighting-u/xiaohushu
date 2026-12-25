@@ -3,7 +3,7 @@ package com.hly.xiaohushu.oss.biz.service.impl;
 import com.hly.framework.common.response.Response;
 import com.hly.xiaohushu.oss.biz.service.FileService;
 import com.hly.xiaohushu.oss.biz.strategy.FileStrategy;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
  **/
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
 
     /**
@@ -25,8 +26,7 @@ public class FileServiceImpl implements FileService {
     /**
      * 文件存储策略，由策略工厂根据配置按需注入。
      */
-    @Resource
-    private FileStrategy fileStrategy;
+    private final FileStrategy fileStrategy;
 
     /**
      * 调用当前启用的文件策略执行文件上传，并返回文件访问链接。
