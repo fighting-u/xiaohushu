@@ -97,6 +97,12 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
+        <!-- 密码加密（提供 BCryptPasswordEncoder），版本由 Spring Boot BOM 管理 -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
         <!-- Spring Boot 测试支持，包含 JUnit 5 和 AssertJ -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

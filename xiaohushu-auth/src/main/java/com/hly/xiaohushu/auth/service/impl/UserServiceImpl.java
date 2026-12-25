@@ -19,12 +19,14 @@ import com.hly.xiaohushu.auth.domain.mapper.UserDOMapper;
 import com.hly.xiaohushu.auth.domain.mapper.UserRoleDOMapper;
 import com.hly.xiaohushu.auth.enums.LoginTypeEnum;
 import com.hly.xiaohushu.auth.enums.ResponseCodeEnum;
+import com.hly.xiaohushu.auth.model.vo.user.UpdatePasswordReqVO;
 import com.hly.xiaohushu.auth.model.vo.user.UserLoginReqVO;
 import com.hly.xiaohushu.auth.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -69,6 +71,11 @@ public class UserServiceImpl implements UserService {
     private final TransactionTemplate transactionTemplate;
 
     /**
+     * 密码编码器（BCrypt 随机盐加密与校验）
+     */
+    private final PasswordEncoder passwordEncoder;
+
+    /**
      * 处理用户登录与自动注册。
      *
      * @param userLoginReqVO 用户登录请求参数
@@ -83,7 +90,7 @@ public class UserServiceImpl implements UserService {
         // 根据登录类型编码解析枚举，避免非法类型导致空指针
         LoginTypeEnum loginTypeEnum = LoginTypeEnum.valueOf(type);
         if (Objects.isNull(loginTypeEnum)) {
-            throw new BizException(ResponseCodeEnum.PARAM_NOT_VALID);
+            throw new BizException(ResponseCodeEnum.LOGIN_TYPE_ERROR);
         }
 
         Long userId = null;
@@ -119,7 +126,30 @@ public class UserServiceImpl implements UserService {
                 }
                 break;
             case PASSWORD: // 账号密码登录
-                // todo: 实现账号密码校验逻辑
+                String password = userLoginReqVO.getPassword();
+
+                // 校验入参密码是否为空
+                Preconditions.checkArgument(StringUtils.isNotBlank(password), "密码不能为空");
+
+                // 根据手机号查询用户信息
+                UserDO userDO1 = userDOMapper.selectByPhone(phone);
+
+                // 判断该手机号是否已注册
+                if (Objects.isNull(userDO1)) {
+                    throw new BizException(ResponseCodeEnum.USER_NOT_FOUND);
+                }
+
+                // 获取数据库中存储的密文密码
+                String encodePassword = userDO1.getPassword();
+
+                // 若用户尚未设置密码或明文密码与密文不匹配，则提示手机号或密码错误
+                boolean isPasswordCorrect = StringUtils.isNotBlank(encodePassword)
+                        && passwordEncoder.matches(password, encodePassword);
+                if (!isPasswordCorrect) {
+                    throw new BizException(ResponseCodeEnum.PHONE_OR_PASSWORD_ERROR);
+                }
+
+                userId = userDO1.getId();
                 break;
             default:
                 break;
@@ -145,6 +175,33 @@ public class UserServiceImpl implements UserService {
 
         // 退出指定用户 ID 的登录会话（删除 Redis 中对应的 Token 与会话信息）
         StpUtil.logout(userId);
+        return Response.success();
+    }
+
+    /**
+     * 修改当前登录用户的密码。
+     *
+     * @param updatePasswordReqVO 修改密码请求参数
+     * @return 修改结果
+     */
+    @Override
+    public Response<Void> updatePassword(UpdatePasswordReqVO updatePasswordReqVO) {
+        // 获取新密码明文
+        String newPassword = updatePasswordReqVO.getNewPassword();
+        // 使用 BCrypt 随机盐算法加密密码
+        String encodePassword = passwordEncoder.encode(newPassword);
+
+        // 从线程上下文获取当前登录用户 ID
+        Long userId = LoginUserContextHolder.getUserId();
+
+        UserDO userDO = UserDO.builder()
+                .id(userId)
+                .password(encodePassword)
+                .updateTime(LocalDateTime.now())
+                .build();
+        // 选择性更新数据库中的密码密文与更新时间
+        userDOMapper.updateByPrimaryKeySelective(userDO);
+
         return Response.success();
     }
 

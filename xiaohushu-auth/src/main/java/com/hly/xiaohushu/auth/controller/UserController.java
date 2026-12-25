@@ -2,6 +2,7 @@ package com.hly.xiaohushu.auth.controller;
 
 import com.hly.framework.biz.operationlog.aspect.ApiOperationLog;
 import com.hly.framework.common.response.Response;
+import com.hly.xiaohushu.auth.model.vo.user.UpdatePasswordReqVO;
 import com.hly.xiaohushu.auth.model.vo.user.UserLoginReqVO;
 import com.hly.xiaohushu.auth.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -49,5 +50,17 @@ public class UserController {
     @ApiOperationLog(description = "账号登出")
     public Response<Void> logout() {
         return userService.logout();
+    }
+
+    /**
+     * 修改密码接口。
+     *
+     * @param updatePasswordReqVO 修改密码请求参数
+     * @return 修改结果
+     */
+    @PostMapping("/password/update")
+    @ApiOperationLog(description = "修改密码")
+    public Response<Void> updatePassword(@Validated @RequestBody UpdatePasswordReqVO updatePasswordReqVO) {
+        return userService.updatePassword(updatePasswordReqVO);
     }
 }
