@@ -59,6 +59,8 @@
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <!-- 阿里 TransmittableThreadLocal，支持线程池异步场景传递线程上下文 -->
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
+        <!-- MinIO 对象存储 Java SDK（8.5.x 适配 JDK 21 与 Spring Boot 3.5） -->
+        <minio.version>8.5.17</minio.version>
     </properties>
 
     <!-- 统一依赖管理 -->
@@ -104,6 +106,13 @@
                 <groupId>com.alibaba</groupId>
                 <artifactId>transmittable-thread-local</artifactId>
                 <version>${transmittable-thread-local.version}</version>
+            </dependency>
+
+            <!-- 对象存储 MinIO 客户端 SDK -->
+            <dependency>
+                <groupId>io.minio</groupId>
+                <artifactId>minio</artifactId>
+                <version>${minio.version}</version>
             </dependency>
 
             <!-- 统一管理 MyBatis Spring Boot Starter 版本 -->

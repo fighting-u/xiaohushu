@@ -33,6 +33,24 @@
             <artifactId>xiaohushu-spring-boot-starter-logging</artifactId>
         </dependency>
 
+        <!-- Nacos 服务注册与发现 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <!-- Nacos 配置中心，支持 @RefreshScope 动态刷新配置 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+
+        <!-- 对象存储 MinIO 客户端 SDK -->
+        <dependency>
+            <groupId>io.minio</groupId>
+            <artifactId>minio</artifactId>
+        </dependency>
+
         <!-- Spring MVC 和内嵌 Web 服务器 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
