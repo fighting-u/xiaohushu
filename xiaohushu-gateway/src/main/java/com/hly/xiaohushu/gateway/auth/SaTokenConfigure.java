@@ -1,9 +1,11 @@
 package com.hly.xiaohushu.gateway.auth;
 
+import cn.dev33.satoken.context.SaHolder;
 import cn.dev33.satoken.exception.SaTokenException;
 import cn.dev33.satoken.reactor.filter.SaReactorFilter;
 import cn.dev33.satoken.router.SaRouter;
 import cn.dev33.satoken.stp.StpUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -13,6 +15,7 @@ import org.springframework.context.annotation.Configuration;
  * @description: Sa-Token 网关全局权限认证配置类
  **/
 @Configuration
+@Slf4j
 public class SaTokenConfigure {
 
     /**
@@ -28,6 +31,8 @@ public class SaTokenConfigure {
                 .addInclude("/**")
                 // 鉴权规则：每次请求进入网关时触发
                 .setAuth(obj -> {
+                    log.info("==================> SaReactorFilter, Path: {}", SaHolder.getRequest().getRequestPath());
+
                     // 登录校验：放行登录与发送验证码接口，其余接口均校验登录态
                     SaRouter.match("/**")
                             .notMatch("/auth/user/login")

@@ -133,6 +133,19 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
+     * 退出登录。
+     *
+     * @param userId 当前登录用户 ID
+     * @return 登出结果
+     */
+    @Override
+    public Response<Void> logout(Long userId) {
+        // 退出指定用户 ID 的登录会话（删除 Redis 中对应的 Token 与会话信息）
+        StpUtil.logout(userId);
+        return Response.success();
+    }
+
+    /**
      * 系统自动注册新用户，通过编程式事务保证建号与分配默认角色的原子性，并缓存角色信息至 Redis。
      *
      * @param phone 手机号

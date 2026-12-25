@@ -17,4 +17,12 @@ public interface UserService {
      * @return 登录成功后返回 Token 令牌
      */
     Response<String> loginAndRegister(UserLoginReqVO userLoginReqVO);
+
+    /**
+     * 退出登录。
+     *
+     * @param userId 当前登录用户 ID
+     * @return 登出结果
+     */
+    Response<Void> logout(Long userId);
 }
