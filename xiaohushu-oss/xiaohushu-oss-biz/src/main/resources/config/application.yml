@@ -9,3 +9,7 @@ spring:
   profiles:
     # 未显式指定环境时使用本地开发配置
     default: dev
+
+storage:
+  # 对象存储类型（可选：minio、aliyun）
+  type: minio

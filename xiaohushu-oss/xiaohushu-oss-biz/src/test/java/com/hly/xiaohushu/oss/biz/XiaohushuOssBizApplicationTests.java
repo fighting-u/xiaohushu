@@ -12,7 +12,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @date: 2026-12-25
  * @description: 对象存储服务启动验证测试
  **/
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.cloud.nacos.discovery.enabled=false",
+        "spring.cloud.nacos.config.enabled=false"
+})
 class XiaohushuOssBizApplicationTests {
 
     /**
