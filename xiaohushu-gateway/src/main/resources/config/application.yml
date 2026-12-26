@@ -22,6 +22,13 @@ spring:
                 - Path=/auth/**
               filters:
                 - StripPrefix=1
+            # 用户服务路由：将 /user/** 去掉前缀 /user 后负载均衡转发到 xiaohushu-user
+            - id: user
+              uri: lb://xiaohushu-user
+              predicates:
+                - Path=/user/**
+              filters:
+                - StripPrefix=1
 
 # TODO 后续接入 Nacos 配置中心后，将多服务共用的 Sa-Token 配置抽离为 Nacos 共享配置，避免各服务重复维护
 # Sa-Token 认证与鉴权配置（https://sa-token.cc），需与认证服务保持一致

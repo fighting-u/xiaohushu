@@ -35,7 +35,7 @@ public class SaTokenConfigure {
 
                     // 登录校验：放行登录与发送验证码接口，其余接口均校验登录态
                     SaRouter.match("/**")
-                            .notMatch("/auth/user/login")
+                            .notMatch("/auth/login")
                             .notMatch("/auth/verification/code/send")
                             .check(r -> StpUtil.checkLogin());
 

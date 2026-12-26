@@ -81,6 +81,24 @@ class XiaohushuGatewayRouteTests {
                     assertThat(filter.getName()).isEqualTo("StripPrefix");
                     assertThat(filter.getArgs().values()).contains("1");
                 });
+
+        RouteDefinition userRoute = routes.stream()
+                .filter(route -> "user".equals(route.getId()))
+                .findFirst()
+                .orElse(null);
+
+        assertThat(userRoute).isNotNull();
+        assertThat(userRoute.getUri().toString()).isEqualTo("lb://xiaohushu-user");
+        assertThat(userRoute.getPredicates())
+                .anySatisfy(predicate -> {
+                    assertThat(predicate.getName()).isEqualTo("Path");
+                    assertThat(predicate.getArgs().values()).contains("/user/**");
+                });
+        assertThat(userRoute.getFilters())
+                .anySatisfy(filter -> {
+                    assertThat(filter.getName()).isEqualTo("StripPrefix");
+                    assertThat(filter.getArgs().values()).contains("1");
+                });
     }
 
     /**
