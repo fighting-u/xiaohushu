@@ -14,3 +14,8 @@ spring:
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848} # Nacos 注册中心服务器地址
         username: ${NACOS_USERNAME:} # 开启 Nacos 鉴权时的用户名，未开启可留空
         password: ${NACOS_PASSWORD:} # 开启 Nacos 鉴权时的密码，未开启可留空
+  cassandra:
+    keyspace-name: ${CASSANDRA_KEYSPACE_NAME:xiaohushu} # Cassandra 键空间名称
+    contact-points: ${CASSANDRA_CONTACT_POINTS:127.0.0.1} # Cassandra 节点连接地址
+    port: ${CASSANDRA_PORT:9042} # Cassandra CQL 协议端口
+    local-datacenter: ${CASSANDRA_LOCAL_DATACENTER:datacenter1} # Cassandra 本地数据中心名称

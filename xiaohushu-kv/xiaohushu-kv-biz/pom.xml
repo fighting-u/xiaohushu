@@ -51,6 +51,12 @@
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
 
+        <!-- Spring Data Cassandra，提供 Cassandra 客户端自动配置与 Repository 支持 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-cassandra</artifactId>
+        </dependency>
+
         <!-- Spring MVC 和内嵌 Web 服务器 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
