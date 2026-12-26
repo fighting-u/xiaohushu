@@ -42,6 +42,14 @@ public interface UserDOMapper {
     UserDO selectByPrimaryKey(Long id);
 
     /**
+     * 根据手机号查询用户记录。
+     *
+     * @param phone 手机号
+     * @return 用户实体，不存在时返回 null
+     */
+    UserDO selectByPhone(String phone);
+
+    /**
      * 根据主键按非空字段选择性更新用户记录。
      *
      * @param record 用户实体

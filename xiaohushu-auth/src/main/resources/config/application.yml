@@ -18,10 +18,6 @@ aliyun:
     sign-name: "恒创联众"
     template-code: "100001"
 
-mybatis:
-  # 加载 mapper 目录及其子目录中的 SQL 映射文件
-  mapper-locations: classpath:/mapper/**/*.xml
-
 # TODO 后续接入 Nacos 配置中心后，将多服务共用的 Sa-Token 配置抽离为 Nacos 共享配置，避免各服务重复维护
 # Sa-Token 认证与鉴权配置（https://sa-token.cc）
 sa-token:

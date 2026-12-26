@@ -1,8 +1,8 @@
 package com.hly.xiaohushu.auth;
 
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 
 /**
  * @author: hly
@@ -10,8 +10,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @description: 认证服务启动类
  **/
 @SpringBootApplication
-// 扫描认证服务的 Mapper 接口并注册为 Spring Bean
-@MapperScan("com.hly.xiaohushu.auth.domain.mapper")
+// 扫描小狐书各服务的 OpenFeign 客户端接口
+@EnableFeignClients(basePackages = "com.hly.xiaohushu")
 public class XiaohushuAuthApplication {
 
     /**

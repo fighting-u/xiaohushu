@@ -52,6 +52,18 @@
             <artifactId>xiaohushu-oss-api</artifactId>
         </dependency>
 
+        <!-- 用户服务 RPC API，提供注册与查询 DTO 定义 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-user-api</artifactId>
+        </dependency>
+
+        <!-- Redis 公共组件，提供 RedisTemplate 统一序列化与 Lettuce 连接池 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-spring-boot-starter-redis</artifactId>
+        </dependency>
+
         <!-- API 请求日志组件 -->
         <dependency>
             <groupId>com.hly</groupId>

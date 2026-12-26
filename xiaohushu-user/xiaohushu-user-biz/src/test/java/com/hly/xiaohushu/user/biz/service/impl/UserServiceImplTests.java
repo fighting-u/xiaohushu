@@ -4,12 +4,22 @@ import com.hly.framework.biz.context.holder.LoginUserContextHolder;
 import com.hly.framework.common.exception.BizException;
 import com.hly.framework.common.response.Response;
 import com.hly.framework.common.util.ParamUtils;
+import com.hly.xiaohushu.user.biz.constant.RedisKeyConstants;
+import com.hly.xiaohushu.user.biz.constant.RoleConstants;
+import com.hly.xiaohushu.user.biz.domain.dataobject.RoleDO;
 import com.hly.xiaohushu.user.biz.domain.dataobject.UserDO;
+import com.hly.xiaohushu.user.biz.domain.dataobject.UserRoleDO;
+import com.hly.xiaohushu.user.biz.domain.mapper.RoleDOMapper;
 import com.hly.xiaohushu.user.biz.domain.mapper.UserDOMapper;
+import com.hly.xiaohushu.user.biz.domain.mapper.UserRoleDOMapper;
 import com.hly.xiaohushu.user.biz.enums.ResponseCodeEnum;
 import com.hly.xiaohushu.user.biz.enums.SexEnum;
 import com.hly.xiaohushu.user.biz.model.vo.UpdateUserInfoReqVO;
 import com.hly.xiaohushu.user.biz.rpc.OssRpcService;
+import com.hly.xiaohushu.user.dto.req.FindUserByPhoneReqDTO;
+import com.hly.xiaohushu.user.dto.req.RegisterUserReqDTO;
+import com.hly.xiaohushu.user.dto.req.UpdateUserPasswordReqDTO;
+import com.hly.xiaohushu.user.dto.resp.FindUserByPhoneRspDTO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +27,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.time.LocalDate;
@@ -24,6 +36,8 @@ import java.time.LocalDate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -41,6 +55,30 @@ class UserServiceImplTests {
      */
     @Mock
     private UserDOMapper userDOMapper;
+
+    /**
+     * 模拟用户角色关联表 Mapper。
+     */
+    @Mock
+    private UserRoleDOMapper userRoleDOMapper;
+
+    /**
+     * 模拟角色表 Mapper。
+     */
+    @Mock
+    private RoleDOMapper roleDOMapper;
+
+    /**
+     * 模拟 Redis 操作模板。
+     */
+    @Mock
+    private RedisTemplate<String, Object> redisTemplate;
+
+    /**
+     * 模拟 Redis 值操作对象。
+     */
+    @Mock
+    private ValueOperations<String, Object> valueOperations;
 
     /**
      * 模拟对象存储 RPC 调用封装服务。
@@ -225,5 +263,98 @@ class UserServiceImplTests {
                 );
 
         verify(userDOMapper, never()).updateByPrimaryKeySelective(any());
+    }
+
+    /**
+     * 验证已注册手机号调用 register 时直接返回已有用户 ID，不重复插入数据。
+     */
+    @Test
+    void testRegisterReturnsExistingUserId() {
+        when(userDOMapper.selectByPhone("18019939111"))
+                .thenReturn(UserDO.builder().id(88L).phone("18019939111").build());
+
+        Response<Long> response = userService.register(RegisterUserReqDTO.builder().phone("18019939111").build());
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getData()).isEqualTo(88L);
+        verify(userDOMapper, never()).insert(any());
+        verify(userRoleDOMapper, never()).insert(any());
+    }
+
+    /**
+     * 验证新手机号注册时会生成小狐书号、落库用户与默认角色并写入 Redis 角色缓存。
+     */
+    @Test
+    void testRegisterCreatesNewUserAndCachesRoles() {
+        when(userDOMapper.selectByPhone("18019939112")).thenReturn(null);
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.increment(RedisKeyConstants.XIAOHUSHU_ID_GENERATOR_KEY)).thenReturn(10001L);
+        doAnswer(invocation -> {
+            UserDO user = invocation.getArgument(0);
+            user.setId(501L);
+            return 1;
+        }).when(userDOMapper).insert(any(UserDO.class));
+        when(roleDOMapper.selectByPrimaryKey(RoleConstants.COMMON_USER_ROLE_ID))
+                .thenReturn(RoleDO.builder().id(RoleConstants.COMMON_USER_ROLE_ID).roleKey("common_user").build());
+
+        Response<Long> response = userService.register(RegisterUserReqDTO.builder().phone("18019939112").build());
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getData()).isEqualTo(501L);
+        verify(userRoleDOMapper).insert(any(UserRoleDO.class));
+        verify(valueOperations).set(eq(RedisKeyConstants.buildUserRoleKey(501L)), eq("[\"common_user\"]"));
+    }
+
+    /**
+     * 验证根据手机号查询已存在用户时返回 ID 与密文密码。
+     */
+    @Test
+    void testFindByPhoneSuccess() {
+        when(userDOMapper.selectByPhone("18019939111"))
+                .thenReturn(UserDO.builder().id(99L).password("hashed-pwd").build());
+
+        Response<FindUserByPhoneRspDTO> response = userService.findByPhone(
+                FindUserByPhoneReqDTO.builder().phone("18019939111").build());
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getData().getId()).isEqualTo(99L);
+        assertThat(response.getData().getPassword()).isEqualTo("hashed-pwd");
+    }
+
+    /**
+     * 验证根据手机号查询不存在用户时抛出 USER_NOT_FOUND 业务异常。
+     */
+    @Test
+    void testFindByPhoneNotFound() {
+        when(userDOMapper.selectByPhone("18019939999")).thenReturn(null);
+
+        assertThatThrownBy(() -> userService.findByPhone(
+                FindUserByPhoneReqDTO.builder().phone("18019939999").build()))
+                .isInstanceOf(BizException.class)
+                .extracting("errorCode", "errorMessage")
+                .containsExactly(
+                        ResponseCodeEnum.USER_NOT_FOUND.getErrorCode(),
+                        ResponseCodeEnum.USER_NOT_FOUND.getErrorMessage()
+                );
+    }
+
+    /**
+     * 验证密码更新接口从线程上下文获取当前用户 ID 并选择性更新密码密文。
+     */
+    @Test
+    void testUpdatePasswordSuccess() {
+        LoginUserContextHolder.setUserId(2001L);
+
+        Response<?> response = userService.updatePassword(
+                UpdateUserPasswordReqDTO.builder().encodePassword("$2a$10$encodedHash").build());
+
+        assertThat(response.isSuccess()).isTrue();
+        ArgumentCaptor<UserDO> captor = ArgumentCaptor.forClass(UserDO.class);
+        verify(userDOMapper).updateByPrimaryKeySelective(captor.capture());
+
+        UserDO updated = captor.getValue();
+        assertThat(updated.getId()).isEqualTo(2001L);
+        assertThat(updated.getPassword()).isEqualTo("$2a$10$encodedHash");
+        assertThat(updated.getUpdateTime()).isNotNull();
     }
 }

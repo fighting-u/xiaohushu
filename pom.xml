@@ -87,6 +87,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 用户服务 RPC API 模块 -->
+            <dependency>
+                <groupId>com.hly</groupId>
+                <artifactId>xiaohushu-user-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!-- API 请求日志组件 -->
             <dependency>
                 <groupId>com.hly</groupId>

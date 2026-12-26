@@ -33,6 +33,13 @@
         where id = #{id,jdbcType=BIGINT}
     </select>
 
+    <!-- 根据手机号查询用户记录 -->
+    <select id="selectByPhone" resultMap="BaseResultMap">
+        select id, password
+        from t_user
+        where phone = #{phone,jdbcType=VARCHAR}
+    </select>
+
     <!-- 根据主键删除用户记录 -->
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete from t_user
