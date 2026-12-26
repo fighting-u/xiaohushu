@@ -80,6 +80,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 对象存储服务 RPC API 模块 -->
+            <dependency>
+                <groupId>com.hly</groupId>
+                <artifactId>xiaohushu-oss-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!-- API 请求日志组件 -->
             <dependency>
                 <groupId>com.hly</groupId>

@@ -4,7 +4,9 @@ import com.alibaba.druid.pool.DruidDataSource;
 import com.hly.framework.web.config.WebExceptionProperties;
 import com.hly.framework.web.config.XiaohushuWebAutoConfiguration;
 import com.hly.framework.web.exception.GlobalExceptionHandler;
+import com.hly.xiaohushu.oss.api.FileFeignApi;
 import com.hly.xiaohushu.user.biz.domain.mapper.UserDOMapper;
+import com.hly.xiaohushu.user.biz.rpc.OssRpcService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -55,7 +57,19 @@ class XiaohushuUserBizApplicationTests {
     private UserDOMapper userDOMapper;
 
     /**
-     * 验证 Spring 应用上下文能够正常加载，且统一日志、全局异常处理、Druid 连接池与 MyBatis 均正确生效。
+     * 对象存储服务 OpenFeign 客户端，用于验证 @EnableFeignClients 扫描生效。
+     */
+    @Autowired
+    private FileFeignApi fileFeignApi;
+
+    /**
+     * 对象存储 RPC 封装服务。
+     */
+    @Autowired
+    private OssRpcService ossRpcService;
+
+    /**
+     * 验证 Spring 应用上下文能够正常加载，且统一日志、全局异常处理、Druid 连接池、MyBatis 与 OpenFeign 均正确生效。
      */
     @Test
     void contextLoads() {
@@ -69,5 +83,7 @@ class XiaohushuUserBizApplicationTests {
         assertThat(pool.getInitialSize()).isEqualTo(5);
         assertThat(pool.getMaxActive()).isEqualTo(20);
         assertThat(userDOMapper).isNotNull();
+        assertThat(fileFeignApi).isNotNull();
+        assertThat(ossRpcService).isNotNull();
     }
 }

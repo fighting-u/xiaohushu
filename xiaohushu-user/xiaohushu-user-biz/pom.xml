@@ -46,6 +46,12 @@
             <artifactId>xiaohushu-common</artifactId>
         </dependency>
 
+        <!-- 对象存储服务 RPC API，提供文件上传 OpenFeign 客户端 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-oss-api</artifactId>
+        </dependency>
+
         <!-- API 请求日志组件 -->
         <dependency>
             <groupId>com.hly</groupId>

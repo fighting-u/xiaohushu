@@ -26,6 +26,18 @@
             <groupId>com.hly</groupId>
             <artifactId>xiaohushu-common</artifactId>
         </dependency>
+
+        <!-- OpenFeign 声明式服务间 RPC 调用组件 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+
+        <!-- Spring Cloud 负载均衡器，支撑 OpenFeign 按服务名路由调用 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

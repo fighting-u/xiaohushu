@@ -1,6 +1,7 @@
 package com.hly.xiaohushu.user.biz.service.impl;
 
 import com.hly.framework.biz.context.holder.LoginUserContextHolder;
+import com.hly.framework.common.exception.BizException;
 import com.hly.framework.common.response.Response;
 import com.hly.framework.common.util.ParamUtils;
 import com.hly.xiaohushu.user.biz.domain.dataobject.UserDO;
@@ -8,6 +9,7 @@ import com.hly.xiaohushu.user.biz.domain.mapper.UserDOMapper;
 import com.hly.xiaohushu.user.biz.enums.ResponseCodeEnum;
 import com.hly.xiaohushu.user.biz.enums.SexEnum;
 import com.hly.xiaohushu.user.biz.model.vo.UpdateUserInfoReqVO;
+import com.hly.xiaohushu.user.biz.rpc.OssRpcService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,6 +17,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
 
 import java.time.LocalDate;
 
@@ -23,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * @author: hly
@@ -37,6 +41,12 @@ class UserServiceImplTests {
      */
     @Mock
     private UserDOMapper userDOMapper;
+
+    /**
+     * 模拟对象存储 RPC 调用封装服务。
+     */
+    @Mock
+    private OssRpcService ossRpcService;
 
     /**
      * 被测的用户业务实现类。
@@ -148,5 +158,72 @@ class UserServiceImplTests {
         assertThat(ParamUtils.checkLength("简介", 100)).isTrue();
         assertThat(ParamUtils.checkLength("", 100)).isFalse();
         assertThat(ParamUtils.checkLength("a".repeat(101), 100)).isFalse();
+    }
+
+    /**
+     * 验证头像与背景图 RPC 上传成功后能写入 UserDO 并更新数据库。
+     */
+    @Test
+    void testUpdateUserInfoWithAvatarAndBackgroundImgSuccess() {
+        LoginUserContextHolder.setUserId(1004L);
+        MockMultipartFile avatarFile = new MockMultipartFile("avatar", "avatar.png", "image/png", "img".getBytes());
+        MockMultipartFile bgFile = new MockMultipartFile("backgroundImg", "bg.png", "image/png", "bg".getBytes());
+        when(ossRpcService.uploadFile(avatarFile)).thenReturn("http://oss.test/avatar.png");
+        when(ossRpcService.uploadFile(bgFile)).thenReturn("http://oss.test/bg.png");
+
+        UpdateUserInfoReqVO reqVO = UpdateUserInfoReqVO.builder()
+                .avatar(avatarFile)
+                .backgroundImg(bgFile)
+                .build();
+
+        Response<?> response = userService.updateUserInfo(reqVO);
+
+        assertThat(response.isSuccess()).isTrue();
+        ArgumentCaptor<UserDO> captor = ArgumentCaptor.forClass(UserDO.class);
+        verify(userDOMapper).updateByPrimaryKeySelective(captor.capture());
+        assertThat(captor.getValue().getAvatar()).isEqualTo("http://oss.test/avatar.png");
+        assertThat(captor.getValue().getBackgroundImg()).isEqualTo("http://oss.test/bg.png");
+    }
+
+    /**
+     * 验证头像上传失败时抛出 UPLOAD_AVATAR_FAIL 业务异常。
+     */
+    @Test
+    void testUpdateUserInfoAvatarUploadFail() {
+        LoginUserContextHolder.setUserId(1005L);
+        MockMultipartFile avatarFile = new MockMultipartFile("avatar", "avatar.png", "image/png", "img".getBytes());
+        when(ossRpcService.uploadFile(avatarFile)).thenReturn(null);
+
+        assertThatThrownBy(() -> userService.updateUserInfo(
+                UpdateUserInfoReqVO.builder().avatar(avatarFile).build()))
+                .isInstanceOf(BizException.class)
+                .extracting("errorCode", "errorMessage")
+                .containsExactly(
+                        ResponseCodeEnum.UPLOAD_AVATAR_FAIL.getErrorCode(),
+                        ResponseCodeEnum.UPLOAD_AVATAR_FAIL.getErrorMessage()
+                );
+
+        verify(userDOMapper, never()).updateByPrimaryKeySelective(any());
+    }
+
+    /**
+     * 验证背景图上传失败时抛出 UPLOAD_BACKGROUND_IMG_FAIL 业务异常。
+     */
+    @Test
+    void testUpdateUserInfoBackgroundImgUploadFail() {
+        LoginUserContextHolder.setUserId(1006L);
+        MockMultipartFile bgFile = new MockMultipartFile("backgroundImg", "bg.png", "image/png", "bg".getBytes());
+        when(ossRpcService.uploadFile(bgFile)).thenReturn("");
+
+        assertThatThrownBy(() -> userService.updateUserInfo(
+                UpdateUserInfoReqVO.builder().backgroundImg(bgFile).build()))
+                .isInstanceOf(BizException.class)
+                .extracting("errorCode", "errorMessage")
+                .containsExactly(
+                        ResponseCodeEnum.UPLOAD_BACKGROUND_IMG_FAIL.getErrorCode(),
+                        ResponseCodeEnum.UPLOAD_BACKGROUND_IMG_FAIL.getErrorMessage()
+                );
+
+        verify(userDOMapper, never()).updateByPrimaryKeySelective(any());
     }
 }
