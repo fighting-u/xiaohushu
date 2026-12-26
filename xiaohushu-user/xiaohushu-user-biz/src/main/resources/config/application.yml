@@ -1,0 +1,15 @@
+server:
+  # 用户服务监听端口（与网关服务 8000、认证服务 8080、对象存储服务 8081 区分开）
+  port: 8082
+
+spring:
+  application:
+    # 用户服务名称（统一 Web 组件据此自动推导错误码前缀为 USER，日志组件据此生成日志文件）
+    name: xiaohushu-user
+  profiles:
+    # 未显式指定环境时使用本地开发配置
+    default: dev
+
+mybatis:
+  # 加载 mapper 目录及其子目录中的 SQL 映射文件
+  mapper-locations: classpath:/mapper/**/*.xml

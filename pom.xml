@@ -26,6 +26,8 @@
         <module>xiaohushu-gateway</module>
         <!-- 对象存储服务 -->
         <module>xiaohushu-oss</module>
+        <!-- 用户服务 -->
+        <module>xiaohushu-user</module>
     </modules>
 
     <properties>
