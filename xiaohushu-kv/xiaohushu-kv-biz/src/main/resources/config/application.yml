@@ -9,3 +9,9 @@ spring:
   profiles:
     # 未显式指定环境时使用本地开发配置
     default: dev
+
+kv:
+  storage:
+    # TODO: 后续接入 Nacos 配置中心，将 kv.storage.type 迁移至 Nacos 统一管理
+    # KV 键值存储引擎类型（可选：cassandra、mongodb），默认使用 cassandra
+    type: cassandra

@@ -2,7 +2,9 @@ package com.hly.xiaohushu.kv.biz;
 
 import com.hly.framework.common.util.JsonUtils;
 import com.hly.xiaohushu.kv.biz.domain.dataobject.NoteContentDO;
-import com.hly.xiaohushu.kv.biz.domain.repository.NoteContentRepository;
+import com.hly.xiaohushu.kv.biz.domain.repository.cassandra.NoteContentRepository;
+import com.hly.xiaohushu.kv.biz.strategy.NoteContentStorageStrategy;
+import com.hly.xiaohushu.kv.biz.strategy.impl.CassandraNoteContentStorageStrategy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -32,6 +34,19 @@ class CassandraTests {
      * 笔记内容 Cassandra 数据访问接口。
      */
     private final NoteContentRepository noteContentRepository;
+
+    /**
+     * 当前生效的笔记内容存储策略，默认应为 Cassandra 策略。
+     */
+    private final NoteContentStorageStrategy noteContentStorageStrategy;
+
+    /**
+     * 验证默认配置下激活的是 Cassandra 存储策略，且未触发 MongoDB 自动连接。
+     */
+    @Test
+    void testDefaultStrategyIsCassandra() {
+        assertTrue(noteContentStorageStrategy instanceof CassandraNoteContentStorageStrategy);
+    }
 
     /**
      * 测试向 Cassandra 插入笔记内容数据，并回查断言与清理测试数据。

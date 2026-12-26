@@ -19,3 +19,7 @@ spring:
     contact-points: ${CASSANDRA_CONTACT_POINTS:127.0.0.1} # Cassandra 节点连接地址
     port: ${CASSANDRA_PORT:9042} # Cassandra CQL 协议端口
     local-datacenter: ${CASSANDRA_LOCAL_DATACENTER:datacenter1} # Cassandra 本地数据中心名称
+  data:
+    mongodb:
+      # MongoDB 连接地址（当 kv.storage.type=mongodb 时生效）
+      uri: ${MONGODB_URI:mongodb://127.0.0.1:27017/xiaohushu}

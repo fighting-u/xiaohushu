@@ -2,9 +2,8 @@ package com.hly.xiaohushu.kv.biz.service.impl;
 
 import com.hly.framework.common.exception.BizException;
 import com.hly.framework.common.response.Response;
-import com.hly.xiaohushu.kv.biz.domain.dataobject.NoteContentDO;
-import com.hly.xiaohushu.kv.biz.domain.repository.NoteContentRepository;
 import com.hly.xiaohushu.kv.biz.enums.ResponseCodeEnum;
+import com.hly.xiaohushu.kv.biz.strategy.NoteContentStorageStrategy;
 import com.hly.xiaohushu.kv.dto.req.AddNoteContentReqDTO;
 import com.hly.xiaohushu.kv.dto.req.DeleteNoteContentReqDTO;
 import com.hly.xiaohushu.kv.dto.req.FindNoteContentReqDTO;
@@ -22,6 +21,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -34,10 +34,10 @@ import static org.mockito.Mockito.when;
 class NoteContentServiceImplTests {
 
     /**
-     * 模拟的笔记内容 Cassandra 仓库。
+     * 模拟的笔记内容存储策略。
      */
     @Mock
-    private NoteContentRepository noteContentRepository;
+    private NoteContentStorageStrategy noteContentStorageStrategy;
 
     /**
      * 待测试的笔记内容业务服务实现。
@@ -46,7 +46,7 @@ class NoteContentServiceImplTests {
     private NoteContentServiceImpl noteContentService;
 
     /**
-     * 测试新增笔记内容，验证生成 UUID 主键并保存正文内容。
+     * 测试新增笔记内容，验证生成 UUID 主键并通过存储策略保存正文内容。
      */
     @Test
     void addNoteContentShouldSaveGeneratedUuidAndContent() {
@@ -58,10 +58,9 @@ class NoteContentServiceImplTests {
         Response<?> response = noteContentService.addNoteContent(reqDTO);
 
         assertThat(response.isSuccess()).isTrue();
-        ArgumentCaptor<NoteContentDO> captor = ArgumentCaptor.forClass(NoteContentDO.class);
-        verify(noteContentRepository).save(captor.capture());
-        assertThat(captor.getValue().getId()).isNotNull();
-        assertThat(captor.getValue().getContent()).isEqualTo("笔记内容测试");
+        ArgumentCaptor<UUID> idCaptor = ArgumentCaptor.forClass(UUID.class);
+        verify(noteContentStorageStrategy).save(idCaptor.capture(), eq("笔记内容测试"));
+        assertThat(idCaptor.getValue()).isNotNull();
     }
 
     /**
@@ -70,9 +69,7 @@ class NoteContentServiceImplTests {
     @Test
     void findNoteContentShouldReturnContentWhenFound() {
         UUID uuid = UUID.randomUUID();
-        when(noteContentRepository.findById(uuid)).thenReturn(Optional.of(
-                NoteContentDO.builder().id(uuid).content("查询测试内容").build()
-        ));
+        when(noteContentStorageStrategy.findContentById(uuid)).thenReturn(Optional.of("查询测试内容"));
 
         Response<FindNoteContentRspDTO> response = noteContentService.findNoteContent(
                 FindNoteContentReqDTO.builder().noteId(uuid.toString()).build()
@@ -90,7 +87,7 @@ class NoteContentServiceImplTests {
     @Test
     void findNoteContentShouldThrowWhenNotFound() {
         UUID uuid = UUID.randomUUID();
-        when(noteContentRepository.findById(uuid)).thenReturn(Optional.empty());
+        when(noteContentStorageStrategy.findContentById(uuid)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> noteContentService.findNoteContent(
                 FindNoteContentReqDTO.builder().noteId(uuid.toString()).build()
@@ -124,19 +121,14 @@ class NoteContentServiceImplTests {
     @Test
     void updateNoteContentShouldSaveUpdatedContentWhenExists() {
         UUID uuid = UUID.randomUUID();
-        when(noteContentRepository.findById(uuid)).thenReturn(Optional.of(
-                NoteContentDO.builder().id(uuid).content("旧内容").build()
-        ));
+        when(noteContentStorageStrategy.existsById(uuid)).thenReturn(true);
 
         Response<?> response = noteContentService.updateNoteContent(
                 UpdateNoteContentReqDTO.builder().noteId(uuid.toString()).content("新内容").build()
         );
 
         assertThat(response.isSuccess()).isTrue();
-        ArgumentCaptor<NoteContentDO> captor = ArgumentCaptor.forClass(NoteContentDO.class);
-        verify(noteContentRepository).save(captor.capture());
-        assertThat(captor.getValue().getId()).isEqualTo(uuid);
-        assertThat(captor.getValue().getContent()).isEqualTo("新内容");
+        verify(noteContentStorageStrategy).save(uuid, "新内容");
     }
 
     /**
@@ -145,7 +137,7 @@ class NoteContentServiceImplTests {
     @Test
     void updateNoteContentShouldThrowWhenNotFound() {
         UUID uuid = UUID.randomUUID();
-        when(noteContentRepository.findById(uuid)).thenReturn(Optional.empty());
+        when(noteContentStorageStrategy.existsById(uuid)).thenReturn(false);
 
         assertThatThrownBy(() -> noteContentService.updateNoteContent(
                 UpdateNoteContentReqDTO.builder().noteId(uuid.toString()).content("新内容").build()
@@ -158,7 +150,7 @@ class NoteContentServiceImplTests {
     }
 
     /**
-     * 测试删除笔记内容，验证调用 deleteById 并返回成功。
+     * 测试删除笔记内容，验证调用策略 deleteById 并返回成功。
      */
     @Test
     void deleteNoteContentShouldDeleteByUuid() {
@@ -169,6 +161,6 @@ class NoteContentServiceImplTests {
         );
 
         assertThat(response.isSuccess()).isTrue();
-        verify(noteContentRepository).deleteById(uuid);
+        verify(noteContentStorageStrategy).deleteById(uuid);
     }
 }

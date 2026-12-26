@@ -1,4 +1,4 @@
-package com.hly.xiaohushu.kv.biz.domain.repository;
+package com.hly.xiaohushu.kv.biz.domain.repository.cassandra;
 
 import com.hly.xiaohushu.kv.biz.domain.dataobject.NoteContentDO;
 import org.springframework.data.cassandra.repository.CassandraRepository;

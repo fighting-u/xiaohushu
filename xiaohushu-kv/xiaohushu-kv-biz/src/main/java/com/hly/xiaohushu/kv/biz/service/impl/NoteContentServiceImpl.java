@@ -2,10 +2,9 @@ package com.hly.xiaohushu.kv.biz.service.impl;
 
 import com.hly.framework.common.exception.BizException;
 import com.hly.framework.common.response.Response;
-import com.hly.xiaohushu.kv.biz.domain.dataobject.NoteContentDO;
-import com.hly.xiaohushu.kv.biz.domain.repository.NoteContentRepository;
 import com.hly.xiaohushu.kv.biz.enums.ResponseCodeEnum;
 import com.hly.xiaohushu.kv.biz.service.NoteContentService;
+import com.hly.xiaohushu.kv.biz.strategy.NoteContentStorageStrategy;
 import com.hly.xiaohushu.kv.dto.req.AddNoteContentReqDTO;
 import com.hly.xiaohushu.kv.dto.req.DeleteNoteContentReqDTO;
 import com.hly.xiaohushu.kv.dto.req.FindNoteContentReqDTO;
@@ -21,7 +20,7 @@ import java.util.UUID;
 /**
  * @author: hly
  * @date: 2026-12-26
- * @description: Key-Value 笔记内容存储业务实现类
+ * @description: Key-Value 笔记内容存储业务实现类（通过存储策略解耦 Cassandra 与 MongoDB）
  **/
 @Service
 @RequiredArgsConstructor
@@ -29,9 +28,9 @@ import java.util.UUID;
 public class NoteContentServiceImpl implements NoteContentService {
 
     /**
-     * 笔记内容 Cassandra 数据访问接口。
+     * 当前生效的笔记内容存储策略（由 kv.storage.type 决定）。
      */
-    private final NoteContentRepository noteContentRepository;
+    private final NoteContentStorageStrategy noteContentStorageStrategy;
 
     /**
      * 添加笔记内容。
@@ -46,16 +45,10 @@ public class NoteContentServiceImpl implements NoteContentService {
         // 笔记内容
         String content = addNoteContentReqDTO.getContent();
 
-        // 构建数据库 DO 实体类
-        NoteContentDO noteContent = NoteContentDO.builder()
-                // TODO: 暂时用 UUID，目的是为了下一章讲解压测，不用动态传笔记 ID；后续改为笔记服务传过来的笔记 ID
-                .id(UUID.randomUUID())
-                .content(content)
-                .build();
-
-        // 插入数据到 Cassandra
-        noteContentRepository.save(noteContent);
-        log.debug("==> 新增笔记内容成功，请求 noteId: {}, 存储 UUID: {}", noteId, noteContent.getId());
+        // TODO: 暂时用 UUID，目的是为了下一章讲解压测，不用动态传笔记 ID；后续改为笔记服务传过来的笔记 ID
+        UUID contentUuid = UUID.randomUUID();
+        noteContentStorageStrategy.save(contentUuid, content);
+        log.debug("==> 新增笔记内容成功，请求 noteId: {}, 存储 UUID: {}", noteId, contentUuid);
         return Response.success();
     }
 
@@ -70,20 +63,18 @@ public class NoteContentServiceImpl implements NoteContentService {
     public Response<FindNoteContentRspDTO> findNoteContent(FindNoteContentReqDTO findNoteContentReqDTO) {
         UUID noteId = parseNoteUuid(findNoteContentReqDTO.getNoteId());
 
-        // 根据主键 UUID 查询笔记内容
-        Optional<NoteContentDO> optional = noteContentRepository.findById(noteId);
+        // 通过当前存储策略按主键查询笔记内容
+        Optional<String> contentOptional = noteContentStorageStrategy.findContentById(noteId);
 
         // 若笔记内容不存在，抛出业务异常
-        if (optional.isEmpty()) {
+        if (contentOptional.isEmpty()) {
             throw new BizException(ResponseCodeEnum.NOTE_CONTENT_NOT_FOUND);
         }
 
-        NoteContentDO noteContentDO = optional.get();
-
         // 构建返回 DTO
         FindNoteContentRspDTO findNoteContentRspDTO = FindNoteContentRspDTO.builder()
-                .noteId(noteContentDO.getId())
-                .content(noteContentDO.getContent())
+                .noteId(noteId)
+                .content(contentOptional.get())
                 .build();
 
         return Response.success(findNoteContentRspDTO);
@@ -101,16 +92,12 @@ public class NoteContentServiceImpl implements NoteContentService {
         UUID noteId = parseNoteUuid(updateNoteContentReqDTO.getNoteId());
 
         // 先校验原笔记内容是否存在，避免误将修改操作变为新增
-        if (noteContentRepository.findById(noteId).isEmpty()) {
+        if (!noteContentStorageStrategy.existsById(noteId)) {
             throw new BizException(ResponseCodeEnum.NOTE_CONTENT_NOT_FOUND);
         }
 
-        // 保持主键一致，通过 save 覆盖更新正文内容
-        NoteContentDO noteContent = NoteContentDO.builder()
-                .id(noteId)
-                .content(updateNoteContentReqDTO.getContent())
-                .build();
-        noteContentRepository.save(noteContent);
+        // 保持主键一致，覆盖更新正文内容
+        noteContentStorageStrategy.save(noteId, updateNoteContentReqDTO.getContent());
 
         return Response.success();
     }
@@ -126,8 +113,8 @@ public class NoteContentServiceImpl implements NoteContentService {
     public Response<?> deleteNoteContent(DeleteNoteContentReqDTO deleteNoteContentReqDTO) {
         UUID noteId = parseNoteUuid(deleteNoteContentReqDTO.getNoteId());
 
-        // 根据主键 UUID 删除笔记内容
-        noteContentRepository.deleteById(noteId);
+        // 通过当前存储策略按主键删除笔记内容
+        noteContentStorageStrategy.deleteById(noteId);
 
         return Response.success();
     }

@@ -1,15 +1,19 @@
 package com.hly.xiaohushu.kv.biz.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.cassandra.config.AbstractCassandraConfiguration;
+import org.springframework.data.cassandra.repository.config.EnableCassandraRepositories;
 
 /**
  * @author: hly
  * @date: 2026-12-26
- * @description: Cassandra 数据源配置类
+ * @description: Cassandra 数据源条件配置类（仅当 kv.storage.type=cassandra 或未配置时生效）
  **/
 @Configuration
+@ConditionalOnProperty(prefix = "kv.storage", name = "type", havingValue = "cassandra", matchIfMissing = true)
+@EnableCassandraRepositories(basePackages = "com.hly.xiaohushu.kv.biz.domain.repository.cassandra")
 public class CassandraConfig extends AbstractCassandraConfiguration {
 
     /**
