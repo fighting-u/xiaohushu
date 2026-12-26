@@ -27,6 +27,12 @@
             <artifactId>xiaohushu-common</artifactId>
         </dependency>
 
+        <!-- 用户上下文公共组件，自动提取透传的 userId 请求头到 TTL 上下文 -->
+        <dependency>
+            <groupId>com.hly</groupId>
+            <artifactId>xiaohushu-spring-boot-starter-biz-context</artifactId>
+        </dependency>
+
         <!-- 统一日志公共组件，提供公共 Logback 异步滚动配置 -->
         <dependency>
             <groupId>com.hly</groupId>

@@ -1,5 +1,6 @@
 package com.hly.xiaohushu.oss.biz.controller;
 
+import com.hly.framework.biz.context.holder.LoginUserContextHolder;
 import com.hly.framework.common.response.Response;
 import com.hly.xiaohushu.oss.biz.service.FileService;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +36,7 @@ public class FileController {
      */
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Response<?> uploadFile(@RequestPart(value = "file") MultipartFile file) {
+        log.info("当前用户 ID: {}", LoginUserContextHolder.getUserId());
         // 委托给业务层处理文件上传
         return fileService.uploadFile(file);
     }

@@ -1,12 +1,16 @@
 package com.hly.xiaohushu.user.biz;
 
 import com.alibaba.druid.pool.DruidDataSource;
+import com.hly.framework.biz.context.holder.LoginUserContextHolder;
+import com.hly.framework.biz.context.interceptor.FeignRequestInterceptor;
+import com.hly.framework.common.constant.GlobalConstants;
 import com.hly.framework.web.config.WebExceptionProperties;
 import com.hly.framework.web.config.XiaohushuWebAutoConfiguration;
 import com.hly.framework.web.exception.GlobalExceptionHandler;
 import com.hly.xiaohushu.oss.api.FileFeignApi;
 import com.hly.xiaohushu.user.biz.domain.mapper.UserDOMapper;
 import com.hly.xiaohushu.user.biz.rpc.OssRpcService;
+import feign.RequestTemplate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -69,6 +73,12 @@ class XiaohushuUserBizApplicationTests {
     private OssRpcService ossRpcService;
 
     /**
+     * Feign 请求拦截器，用于验证 userId 服务间透传拦截器已自动装配。
+     */
+    @Autowired
+    private FeignRequestInterceptor feignRequestInterceptor;
+
+    /**
      * 验证 Spring 应用上下文能够正常加载，且统一日志、全局异常处理、Druid 连接池、MyBatis 与 OpenFeign 均正确生效。
      */
     @Test
@@ -85,5 +95,16 @@ class XiaohushuUserBizApplicationTests {
         assertThat(userDOMapper).isNotNull();
         assertThat(fileFeignApi).isNotNull();
         assertThat(ossRpcService).isNotNull();
+        assertThat(feignRequestInterceptor).isNotNull();
+
+        // 验证 Feign 拦截器能够将当前线程上下文中的 userId 透传到请求头
+        try {
+            LoginUserContextHolder.setUserId(2026L);
+            RequestTemplate template = new RequestTemplate();
+            feignRequestInterceptor.apply(template);
+            assertThat(template.headers().get(GlobalConstants.USER_ID)).containsExactly("2026");
+        } finally {
+            LoginUserContextHolder.remove();
+        }
     }
 }

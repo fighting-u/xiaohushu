@@ -1,1 +1,2 @@
 com.hly.framework.biz.context.config.ContextAutoConfiguration
+com.hly.framework.biz.context.config.FeignContextAutoConfiguration
