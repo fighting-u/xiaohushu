@@ -28,6 +28,8 @@
         <module>xiaohushu-oss</module>
         <!-- 用户服务 -->
         <module>xiaohushu-user</module>
+        <!-- KV 键值存储服务 -->
+        <module>xiaohushu-kv</module>
     </modules>
 
     <properties>
@@ -91,6 +93,13 @@
             <dependency>
                 <groupId>com.hly</groupId>
                 <artifactId>xiaohushu-user-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <!-- KV 键值存储服务 RPC API 模块 -->
+            <dependency>
+                <groupId>com.hly</groupId>
+                <artifactId>xiaohushu-kv-api</artifactId>
                 <version>${revision}</version>
             </dependency>
 

@@ -1,0 +1,11 @@
+server:
+  # KV 键值存储服务监听端口（与网关服务 8000、认证服务 8080、对象存储服务 8081、用户服务 8082 区分开）
+  port: 8084
+
+spring:
+  application:
+    # KV 键值存储服务名称（统一 Web 组件据此自动推导错误码前缀为 KV，日志组件据此生成日志文件）
+    name: xiaohushu-kv
+  profiles:
+    # 未显式指定环境时使用本地开发配置
+    default: dev
